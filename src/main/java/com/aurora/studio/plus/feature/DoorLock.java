@@ -43,16 +43,33 @@ import java.util.UUID;
 public final class DoorLock implements Listener, CommandExecutor {
 
     private static final String TITLE_MAIN = ChatColor.DARK_AQUA + "门锁管理";
-    private static final List<Material> DOOR_TYPES = Arrays.asList(
-            Material.OAK_DOOR, Material.SPRUCE_DOOR, Material.BIRCH_DOOR, Material.JUNGLE_DOOR,
-            Material.ACACIA_DOOR, Material.DARK_OAK_DOOR, Material.CRIMSON_DOOR, Material.WARPED_DOOR,
-            Material.MANGROVE_DOOR, Material.CHERRY_DOOR, Material.BAMBOO_DOOR, Material.IRON_DOOR,
-            Material.OAK_TRAPDOOR, Material.SPRUCE_TRAPDOOR, Material.BIRCH_TRAPDOOR, Material.JUNGLE_TRAPDOOR,
-            Material.ACACIA_TRAPDOOR, Material.DARK_OAK_TRAPDOOR, Material.CRIMSON_TRAPDOOR, Material.WARPED_TRAPDOOR,
-            Material.IRON_TRAPDOOR,
-            Material.OAK_FENCE_GATE, Material.SPRUCE_FENCE_GATE, Material.BIRCH_FENCE_GATE,
-            Material.JUNGLE_FENCE_GATE, Material.ACACIA_FENCE_GATE, Material.DARK_OAK_FENCE_GATE,
-            Material.CRIMSON_FENCE_GATE, Material.WARPED_FENCE_GATE);
+    /**
+     * 用方块名动态解析，避免低版本服务端（1.16 没有 MANGROVE/BAMBOO/CHERRY）静态字段初始化时
+     * 直接抛 NoSuchFieldError 把整个插件带崩。
+     */
+    private static final List<String> DOOR_TYPE_NAMES = Arrays.asList(
+            "OAK_DOOR", "SPRUCE_DOOR", "BIRCH_DOOR", "JUNGLE_DOOR",
+            "ACACIA_DOOR", "DARK_OAK_DOOR", "CRIMSON_DOOR", "WARPED_DOOR",
+            "MANGROVE_DOOR", "CHERRY_DOOR", "BAMBOO_DOOR", "IRON_DOOR",
+            "OAK_TRAPDOOR", "SPRUCE_TRAPDOOR", "BIRCH_TRAPDOOR", "JUNGLE_TRAPDOOR",
+            "ACACIA_TRAPDOOR", "DARK_OAK_TRAPDOOR", "CRIMSON_TRAPDOOR", "WARPED_TRAPDOOR",
+            "IRON_TRAPDOOR",
+            "OAK_FENCE_GATE", "SPRUCE_FENCE_GATE", "BIRCH_FENCE_GATE",
+            "JUNGLE_FENCE_GATE", "ACACIA_FENCE_GATE", "DARK_OAK_FENCE_GATE",
+            "CRIMSON_FENCE_GATE", "WARPED_FENCE_GATE");
+
+    private static final List<Material> DOOR_TYPES = buildDoorTypes();
+
+    private static List<Material> buildDoorTypes() {
+        List<Material> list = new ArrayList<>();
+        for (String name : DOOR_TYPE_NAMES) {
+            Material m = Material.matchMaterial(name);
+            if (m != null) {
+                list.add(m);
+            }
+        }
+        return list;
+    }
 
     public record DLock(String world, int x, int y, int z, UUID owner, String mode,
                         String secret, List<UUID> members, long created) {
