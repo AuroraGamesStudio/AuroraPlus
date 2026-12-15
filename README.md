@@ -2,7 +2,7 @@
 
 **一个 jar 顶三十个。** Minecraft Paper / Purpur 1.21.x 综合服务器插件 —— 经济、市场、拍卖、股市、银行、领地、19 种小游戏、完整管理工具，共 **304 条命令**，全部自带 GUI。
 
-- 适用：Paper / Purpur **1.21.x**，Java **21**
+- 适用：Paper / Purpur **1.20.4 – 1.21.11**，Java **21**（`api-version: 1.20` 放宽了加载范围）
 - 当前版本：**1.9.0**
 - 单一 jar 即可运行；Vault / PlaceholderAPI / PlayerPoints 存在时自动对接
 - 内置 SQLite / H2 / MySQL 三套驱动，腐竹不用再装数据库插件

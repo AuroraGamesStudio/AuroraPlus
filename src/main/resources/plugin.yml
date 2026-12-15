@@ -1,7 +1,7 @@
 name: AuroraPlus
 main: com.aurora.studio.plus.AuroraPlusPlugin
 version: 1.9.0
-api-version: '1.21'
+api-version: '1.20'
 author: AuroraGamesStudio
 description: 极光市场 Plus - 市场/拍卖/股市/银行/贷款/信用卡/储蓄卡/彩票/博彩 + 好友/组队/私聊/圈地/家园/传送
 website: https://allay.cc.cd
