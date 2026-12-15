@@ -29,6 +29,7 @@ import java.util.Enumeration;
 import java.util.logging.Logger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import com.aurora.studio.plus.util.Versions;
 
 /**
  * Gost 极限生存对抗小游戏 —— 内置模块。
@@ -316,6 +317,16 @@ public class Gost {
             getLogger().info("map.auto-extract 已关闭，跳过内置地图释放。");
             return false;
         }
+        // 内置地图由 1.21.11 生成（区块 DataVersion 4790）。服务端版本低于它时会因为
+        // "Server attempted to load chunk saved with newer version of minecraft" 直接
+        // 硬崩主线程（WatchDog 杀服），所以老版本一律跳过，交给腐竹自备地图。
+        if (!Versions.atLeast(Versions.MC_1_21_11)) {
+            getLogger().warning("内置 Gost 地图由 1.21.11 生成，当前服务端 " + Versions.describe()
+                    + " 无法读取更高版本的区块数据，已跳过内置地图释放。"
+                    + "请在 plugins/AuroraPlus/minigames/worlds/ 放一张本版本可用的 GOST 地图，"
+                    + "或自行在服务端根目录放置 gost_map 文件夹。");
+            return false;
+        }
         File jar = null;
         try {
             jar = new File(core.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -405,15 +416,8 @@ public class Gost {
     
     /** Paper 1.21.2 起世界存档改用 dimensions/minecraft/<维度>/ 布局 */
     private boolean usesDimensionLayout() {
-        try {
-            String ver = Bukkit.getBukkitVersion().split("-")[0];
-            String[] p = ver.split("\\.");
-            int minor = Integer.parseInt(p[1]);
-            int patch = p.length > 2 ? Integer.parseInt(p[2]) : 0;
-            return minor > 21 || (minor == 21 && patch >= 2);
-        } catch (Throwable t) {
-            return true;
-        }
+        // 1.21.2 起存档改为 dimensions/ 布局；26.x 同样沿用，由 Versions 统一折算
+        return Versions.atLeast(Versions.MC_1_21_2);
     }
     
     /** 老版本兼容：把 dimensions/minecraft/overworld 下的内容复制到世界根目录 */
@@ -686,26 +690,13 @@ public class Gost {
     }
     
     private void checkSpearRushSupport() {
-        String version = Bukkit.getBukkitVersion();
-        getLogger().info("检测到服务器版本: " + version);
-        try {
-            String verNum = version.split("-")[0];
-            String[] parts = verNum.split("\\.");
-            int major = Integer.parseInt(parts[0]);
-            int minor = Integer.parseInt(parts[1]);
-            int patch = (parts.length > 2) ? Integer.parseInt(parts[2]) : 0;
-            if (major > 1 || (major == 1 && minor > 21) || (major == 1 && minor == 21 && patch >= 4)) {
-                // ≥1.21.4：矛（GOLDEN_SPEAR）存在，使用矛外观
-                spearRushEnabled = true;
-                getLogger().info("✓ 冲刺矛功能已启用（服务器版本 ≥ 1.21.4，使用长矛外观）");
-            } else {
-                // <1.21.4：矛不存在，使用三叉戟外观（TRIDENT），功能不变
-                spearRushEnabled = true;
-                getLogger().info("✓ 冲刺矛功能已启用（服务器版本 < 1.21.4，使用三叉戟外观）");
-            }
-        } catch (Exception e) {
-            spearRushEnabled = false;
-            getLogger().warning("无法解析服务器版本，冲刺矛功能已禁用: " + e.getMessage());
+        getLogger().info("检测到服务器版本: " + Versions.describe());
+        // 矛（GOLDEN_SPEAR）在 1.21.4 加入；26.x 一定更新，由 Versions 折算保证
+        spearRushEnabled = true;
+        if (Versions.atLeast(Versions.MC_1_21_4)) {
+            getLogger().info("✓ 冲刺矛功能已启用（服务器版本 ≥ 1.21.4，使用长矛外观）");
+        } else {
+            getLogger().info("✓ 冲刺矛功能已启用（服务器版本 < 1.21.4，使用三叉戟外观）");
         }
     }
 }

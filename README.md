@@ -1,6 +1,6 @@
 # AuroraPlus
 
-**一个 jar 顶三十个。** Minecraft Paper / Purpur **1.16.5 ~ 1.21.11** 综合服务器插件 —— 经济、市场、拍卖、股市、银行、领地、20 种小游戏、完整管理工具，共 **328 条命令**，全部自带 GUI。
+**一个 jar 顶三十个。** Minecraft Paper / Purpur **1.16.5 ~ 26.3** 综合服务器插件 —— 经济、市场、拍卖、股市、银行、领地、20 种小游戏、完整管理工具，共 **328 条命令**，全部自带 GUI。
 
 - 适用服务端：**Paper 及其下游**（Paper / Purpur / Pufferfish / Leaf / Gale 等）
 - 当前版本：**1.9.0**
@@ -13,9 +13,10 @@
 | --- | --- |
 | 服务端 | **Paper 或 Paper 下游**（Purpur / Pufferfish / Leaf / Gale / Airplane 等）。<br>**Spigot、CraftBukkit 不支持**：代码使用 Adventure 组件 API 与 Paper 增强接口，原版 CraftBukkit 上会 `NoClassDefFoundError` |
 | Folia 服务端 | **不支持**（`folia-supported: false`，插件依赖主线程调度） |
-| Minecraft 版本 | **1.16.5 ~ 1.21.11**（`api-version: '1.16'`），跨度覆盖 1.16 到 1.21 全部正式版 |
-| Java | 1.16.5 → **Java 16**；1.17 ~ 1.20.4 → **Java 17**；1.20.5 及以上 → **Java 21** |
-| 实测通过 | Purpur **1.21.11**（Java 21）、Paper **1.16.5**（Java 16） |
+| Minecraft 版本 | **1.16.5 ~ 26.3**（`api-version: '1.16'`），同时兼容旧命名体系（1.16.x ~ 1.21.11）与 2026 年起的年份命名体系（26.1 / 26.2 / 26.3 …） |
+| Java | 1.16.5 → **Java 16**；1.17 ~ 1.20.4 → **Java 17**；1.20.5 ~ 1.21.11 → **Java 21**；**26.1 及以后 → Java 25** |
+| 实测通过 | Paper **26.3**（Java 25）、Purpur **1.21.11**（Java 21）、Paper **1.16.5**（Java 16） |
+| Gost 内置地图 | 随 jar 附带的地图由 **1.21.11** 生成，服务端低于 1.21.11 时自动跳过释放（避免旧版读新格式区块直接崩服）；1.16 ~ 1.21.10 请自备地图，放进 `plugins/AuroraPlus/minigames/worlds/` 或服务端根目录的 `gost_map/` |
 | 软依赖（可选） | Vault（经济对接）、PlaceholderAPI（变量）、PlayerPoints（点券）—— 缺失也能跑，功能自动降级 |
 
 ## 下载
