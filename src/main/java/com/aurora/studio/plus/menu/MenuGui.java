@@ -112,7 +112,7 @@ public final class MenuGui implements Listener {
             {"28", "IRON_BARS", "&c&l监狱", "jails"},
             {"29", "MAP", "&e&l服务器规则", "rules"},
             {"30", "BOOK", "&b&l帮助", "help"},
-            {"39", "DIAMOND_SWORD", "&b&l小游戏（50 张图）", "minigames"},
+            {"39", "DIAMOND_SWORD", "&b&l小游戏", "minigames"},
             {"31", "PLAYER_HEAD", "&c&l玩家管理", "players"},
             {"32", "GRASS_BLOCK", "&a&l世界管理", "world"},
             {"34", "OAK_FENCE", "&7&l白名单", "whitelist"},
@@ -120,7 +120,7 @@ public final class MenuGui implements Listener {
             {"38", "CHEST", "&6&l我的锁", "locks"},
             {"33", "ROTTEN_FLESH", "&7&l垃圾桶（清空背包）", "trash"},
             {"35", "CRAFTING_TABLE", "&6&l实用工具箱", "toolbox"},
-            {"40", "NETHER_STAR", "&d&l新功能中心（100 项）", "newfeatures"}
+            {"40", "NETHER_STAR", "&d&l新功能中心", "newfeatures"}
     };
 
     private static java.util.Map<Material, String> HUB_NAMES = new java.util.HashMap<>();
@@ -234,7 +234,7 @@ public final class MenuGui implements Listener {
 
     public void openNewFeatures(Player player) {
         MenuHolder holder = new MenuHolder("menu", "NEWFEATURES");
-        Inventory inventory = Ui.chest(holder, 54, "&8新功能中心 &7- &d100 项");
+        Inventory inventory = Ui.chest(holder, 54, "&8新功能中心");
         Ui.frame(inventory);
         int slot = 10;
         for (String[] category : NEW_CATS) {

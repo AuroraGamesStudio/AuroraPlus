@@ -534,64 +534,6 @@ commands:
     description: 拒绝传送请求
     usage: /tpdeny [玩家]
 
-  auroraplus.use:
-    description: 允许打开市场主界面
-    default: true
-  auroraplus.sell:
-    description: 允许上架商品
-    default: true
-  auroraplus.buy:
-    description: 允许购买商品
-    default: true
-  auroraplus.finance:
-    description: 使用银行、贷款、信用卡、彩票与游戏博彩
-    default: true
-  auroraplus.stock:
-    description: 允许使用股市买卖
-    default: true
-  auroraplus.money:
-    description: 使用 /money 与 /pay
-    default: true
-  auroraplus.friend:
-    description: 使用好友与好友借贷
-    default: true
-  auroraplus.party:
-    description: 使用组队系统
-    default: true
-  auroraplus.msg:
-    description: 使用私聊
-    default: true
-  auroraplus.claim:
-    description: 使用圈地系统
-    default: true
-  auroraplus.claim.large:
-    description: 圈地上限提升到 10 万方块
-    default: false
-  auroraplus.claim.huge:
-    description: 圈地上限提升到 30 万方块
-    default: false
-  auroraplus.claim.admin:
-    description: 无视领地保护与圈地上限
-    default: op
-  auroraplus.home:
-    description: 使用家园与传送请求
-    default: true
-  auroraplus.homes.5:
-    description: 家园数量提升到 5 个
-    default: false
-  auroraplus.homes.8:
-    description: 家园数量提升到 8 个
-    default: false
-  auroraplus.admin:
-    description: 管理员命令
-    default: op
-  auroraplus.limit.20:
-    description: 将上架上限提升到 20 件
-    default: false
-  auroraplus.limit.50:
-    description: 将上架上限提升到 50 件
-    default: false
-
   stock:
     description: 股市行情（GUI）
     usage: /stock
@@ -1242,19 +1184,19 @@ permissions:
   auroraplus.util.mail:
     default: true
   auroraplus.util.baltop:
-    default: op
+    default: true
   auroraplus.util.eco:
     default: op
   auroraplus.util.ignore:
-    default: op
+    default: true
   auroraplus.util.socialspy:
     default: op
   auroraplus.util.workbench:
-    default: op
+    default: true
   auroraplus.util.enderchest:
-    default: op
+    default: true
   auroraplus.util.anvil:
-    default: op
+    default: true
   auroraplus.util.invsee:
     default: op
   auroraplus.util.more:
@@ -1284,5 +1226,122 @@ permissions:
   auroraplus.util.speed:
     default: op
   auroraplus.util.afk:
+    default: op
+  auroraplus.use:
+    description: 允许打开市场主界面
+    default: true
+  auroraplus.sell:
+    description: 允许上架商品
+    default: true
+  auroraplus.buy:
+    description: 允许购买商品
+    default: true
+  auroraplus.finance:
+    description: 使用银行、贷款、信用卡、彩票与游戏博彩
+    default: true
+  auroraplus.stock:
+    description: 允许使用股市买卖
+    default: true
+  auroraplus.money:
+    description: 使用 /money 与 /pay
+    default: true
+  auroraplus.friend:
+    description: 使用好友与好友借贷
+    default: true
+  auroraplus.party:
+    description: 使用组队系统
+    default: true
+  auroraplus.msg:
+    description: 使用私聊
+    default: true
+  auroraplus.claim:
+    description: 使用圈地系统
+    default: true
+  auroraplus.claim.large:
+    description: 圈地上限提升到 10 万方块
+    default: false
+  auroraplus.claim.huge:
+    description: 圈地上限提升到 30 万方块
+    default: false
+  auroraplus.claim.admin:
+    description: 无视领地保护与圈地上限
+    default: op
+  auroraplus.home:
+    description: 使用家园与传送请求
+    default: true
+  auroraplus.homes.5:
+    description: 家园数量提升到 5 个
+    default: false
+  auroraplus.homes.8:
+    description: 家园数量提升到 8 个
+    default: false
+  auroraplus.admin:
+    description: 管理员命令
+    default: op
+  auroraplus.limit.20:
+    description: 将上架上限提升到 20 件
+    default: false
+  auroraplus.limit.50:
+    description: 将上架上限提升到 50 件
+    default: false
+  auroraplus.build:
+    description: 世界编辑类建造命令（复制/撤销/旋转等）
+    default: op
+  auroraplus.tools.ride:
+    description: 骑乘工具
+    default: op
+  auroraplus.tools.admin:
+    description: 管理类工具命令
+    default: op
+  auroraplus.extra.admin:
+    description: 附加管理命令
+    default: op
+  auroraplus.extra.bypass:
+    description: 绕过附加功能限制
+    default: false
+  auroraplus.doorlock.admin:
+    description: 管理他人门锁
+    default: op
+  auroraplus.doorlock.unlimited:
+    description: 门锁数量不限
+    default: false
+  auroraplus.mail.admin:
+    description: 站内邮件管理
+    default: op
+  auroraplus.ops.backup:
+    description: 手动备份
+    default: op
+  auroraplus.ops.eclog:
+    description: 经济流水审计
+    default: op
+  auroraplus.ops.helpop:
+    description: 帮助指令管理
+    default: op
+  auroraplus.ops.maintenance:
+    description: 维护模式
+    default: op
+  auroraplus.ops.maintenance.bypass:
+    description: 维护模式下仍可进入
+    default: op
+  auroraplus.ops.reports:
+    description: 举报工单处理
+    default: op
+  auroraplus.ops.treasury:
+    description: 国库管理
+    default: op
+  auroraplus.residence.admin:
+    description: 领地管理
+    default: op
+  auroraplus.residence.large:
+    description: 领地扩容到 10 万方块
+    default: false
+  auroraplus.residence.huge:
+    description: 领地扩容到 30 万方块
+    default: false
+  auroraplus.residence.vip:
+    description: 领地 VIP 额度
+    default: false
+  auroraplus.spawnprotect.bypass:
+    description: 绕过出生点保护
     default: op
 

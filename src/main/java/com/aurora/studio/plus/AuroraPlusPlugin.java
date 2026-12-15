@@ -775,6 +775,8 @@ public final class AuroraPlusPlugin extends JavaPlugin {
         command.setExecutor((org.bukkit.command.CommandExecutor) executor);
         if (executor instanceof org.bukkit.command.TabCompleter completer) {
             command.setTabCompleter(completer);
+        } else {
+            command.setTabCompleter(new com.aurora.studio.plus.util.UniversalCompleter(name));
         }
     }
 
