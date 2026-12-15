@@ -1,11 +1,22 @@
 # AuroraPlus
 
-**一个 jar 顶三十个。** Minecraft Paper / Purpur **1.16.5 ~ 1.21.11** 综合服务器插件 —— 经济、市场、拍卖、股市、银行、领地、20 种小游戏、完整管理工具，共 **307 条命令**，全部自带 GUI。
+**一个 jar 顶三十个。** Minecraft Paper / Purpur **1.16.5 ~ 1.21.11** 综合服务器插件 —— 经济、市场、拍卖、股市、银行、领地、20 种小游戏、完整管理工具，共 **328 条命令**，全部自带 GUI。
 
-- 适用：Paper / Purpur **1.20.4 – 1.21.11**，Java **21**（`api-version: 1.20` 放宽了加载范围）
+- 适用服务端：**Paper 及其下游**（Paper / Purpur / Pufferfish / Leaf / Gale 等）
 - 当前版本：**1.9.0**
 - 单一 jar 即可运行；Vault / PlaceholderAPI / PlayerPoints 存在时自动对接
 - 内置 SQLite / H2 / MySQL 三套驱动，腐竹不用再装数据库插件
+
+## 运行环境
+
+| 项目 | 要求 |
+| --- | --- |
+| 服务端 | **Paper 或 Paper 下游**（Purpur / Pufferfish / Leaf / Gale / Airplane 等）。<br>**Spigot、CraftBukkit 不支持**：代码使用 Adventure 组件 API 与 Paper 增强接口，原版 CraftBukkit 上会 `NoClassDefFoundError` |
+| Folia 服务端 | **不支持**（`folia-supported: false`，插件依赖主线程调度） |
+| Minecraft 版本 | **1.16.5 ~ 1.21.11**（`api-version: '1.16'`），跨度覆盖 1.16 到 1.21 全部正式版 |
+| Java | 1.16.5 → **Java 16**；1.17 ~ 1.20.4 → **Java 17**；1.20.5 及以上 → **Java 21** |
+| 实测通过 | Purpur **1.21.11**（Java 21）、Paper **1.16.5**（Java 16） |
+| 软依赖（可选） | Vault（经济对接）、PlaceholderAPI（变量）、PlayerPoints（点券）—— 缺失也能跑，功能自动降级 |
 
 ## 下载
 
