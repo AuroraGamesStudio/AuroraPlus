@@ -74,7 +74,24 @@ JDK=/path/to/jdk-21 ./scripts/build.sh
 
 ## 许可
 
-源码在此开放用于**审计与二次开发协商**。正式 License 尚未最终确定，在此之前作者保留所有权利 —— 请勿二次分发修改版；商用授权请联系作者。
+本项目以 **GNU General Public License v3.0** 发布，许可证全文见 [LICENSE](LICENSE)。
+
+```
+AuroraPlus — 极光 Plus
+Copyright (C) 2026 AuroraGamesStudio / catmeowgo
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+```
+
+这意味着：
+
+- **可以**自由使用、修改、在自己的服务器上跑（包括商业服务器），不需要付费
+- **可以**分发原始或修改后的版本，但必须保留版权声明，并附带 GPL-3.0 许可证副本与源码获取方式
+- **修改版必须以 GPL-3.0 开源**——你可以卖服务、卖整合，但不能把改过的代码闭源后再分发
+- 本程序不提供任何担保，详见许可证第 15、16 条
 
 ## 相关链接
 
