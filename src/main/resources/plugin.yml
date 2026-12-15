@@ -1,0 +1,1252 @@
+name: AuroraPlus
+main: com.aurora.studio.plus.AuroraPlusPlugin
+version: 1.9.0
+api-version: '1.21'
+author: AuroraGamesStudio
+description: 极光市场 Plus - 市场/拍卖/股市/银行/贷款/信用卡/储蓄卡/彩票/博彩 + 好友/组队/私聊/圈地/家园/传送
+website: https://allay.cc.cd
+softdepend:
+  - Vault
+  - PlayerPoints
+  - PlaceholderAPI
+folia-supported: false
+
+commands:
+  warp:
+    description: AuroraPlus 传送点
+    usage: /warp
+    permission: auroraplus.util.warp
+  setwarp:
+    description: AuroraPlus 传送点
+    usage: /setwarp
+    permission: auroraplus.util.setwarp
+  delwarp:
+    description: AuroraPlus 传送点
+    usage: /delwarp
+    permission: auroraplus.util.delwarp
+  warps:
+    description: AuroraPlus 传送点
+    usage: /warps
+    permission: auroraplus.util.warps
+  mail:
+    description: AuroraPlus 站内邮件
+    usage: /mail（打开邮箱界面）| /mail send <玩家> <内容> | /mail clear | /mail allread
+    permission: auroraplus.util.mail
+  maintenance:
+    description: 开启/关闭维护模式
+    usage: /maintenance on|off|status|allow <玩家>|deny <玩家>
+    permission: auroraplus.ops.maintenance
+  backup:
+    description: 立即备份世界与插件数据
+    usage: /backup
+    permission: auroraplus.ops.backup
+  report:
+    description: 举报玩家
+    usage: /report <玩家> <理由>
+  reports:
+    description: 查看与处理举报
+    usage: /reports [close <编号>]
+    permission: auroraplus.ops.reports
+  rtp:
+    description: 随机传送
+    usage: /rtp
+  nick:
+    description: 修改昵称
+    usage: /nick <昵称>
+    permission: auroraplus.util.nick
+  ptime:
+    description: 个人时间
+    usage: /ptime day|noon|night|midnight|<刻>|reset
+  pweather:
+    description: 个人天气
+    usage: /pweather clear|rain|reset
+  jump:
+    description: 向前跳跃
+    usage: /jump
+  treasury:
+    description: 服务器国库
+    usage: /treasury [pay <玩家> <金额>]
+    permission: auroraplus.ops.treasury
+  register:
+    description: 注册账号
+    usage: /register <密码> <重复密码>
+    aliases: [reg]
+    permission: auroraplus.auth.use
+  login:
+    description: 登录账号
+    usage: /login <密码>
+    aliases: [l]
+    permission: auroraplus.auth.use
+  changepassword:
+    description: 修改密码
+    usage: /changepassword <旧密码> <新密码>
+    aliases: [cp]
+    permission: auroraplus.auth.use
+  logout:
+    description: 退出登录
+    usage: /logout
+    permission: auroraplus.auth.use
+  authinfo:
+    description: 查看账号信息
+    usage: /authinfo <玩家>
+    permission: auroraplus.auth.admin
+  resetpassword:
+    description: 重置玩家密码
+    usage: /resetpassword <玩家> <新密码>
+    permission: auroraplus.auth.admin
+  lock:
+    description: 锁住看向的容器
+    usage: /lock [add|remove <玩家>]
+    permission: auroraplus.lock.use
+  unlock:
+    description: 解锁看向的容器
+    usage: /unlock
+    permission: auroraplus.lock.use
+  locklist:
+    description: 查看自己的锁
+    usage: /locklist
+    permission: auroraplus.lock.use
+  players:
+    description: 玩家管理面板
+    usage: /players
+    aliases: [panel, plist]
+    permission: auroraplus.util.players
+  world:
+    description: 多世界管理
+    usage: /world [list|create|tp]
+    permission: auroraplus.world.admin
+  wl:
+    description: 白名单管理
+    usage: /wl
+    aliases: [whitelist]
+    permission: auroraplus.whitelist.admin
+  autorestart:
+    description: 自动重启设置
+    usage: /autorestart [status]
+    permission: auroraplus.restart.admin
+  mg:
+    description: 小游戏大厅
+    usage: /mg [list|join|leave|start|stop|maps|generate|export]
+    aliases: [minigame, minigames]
+    permission: auroraplus.minigame.use
+  menu:
+    description: 打开功能总览界面
+    usage: /menu
+    aliases: [menus, apmenu]
+    permission: auroraplus.util.menu
+  guild:
+    description: 公会系统
+    usage: /guild create|invite|accept|leave|info|deposit|kick|list|disband
+  eclog:
+    description: 查询经济流水
+    usage: /eclog [玩家]
+    permission: auroraplus.ops.eclog
+  achievements:
+    description: 查看成就进度
+    usage: /achievements
+    aliases: [ach]
+  limit:
+    description: 股票限价单
+    usage: /limit <代码> buy|sell <股数> <价格>
+  tptoggle:
+    description: 拒收/接收传送请求
+    usage: /tptoggle
+  mute:
+    description: 禁言玩家
+    usage: /mute <玩家> [分钟] [理由]
+    permission: auroraplus.ops.mute
+  unmute:
+    description: 解除禁言
+    usage: /unmute <玩家>
+    permission: auroraplus.ops.mute
+  mutes:
+    description: 查看当前禁言列表
+    usage: /mutes
+    permission: auroraplus.ops.mute
+  kick:
+    description: 踢出玩家
+    usage: /kick <玩家> [理由]
+    permission: auroraplus.ops.kick
+  warn:
+    description: 警告玩家
+    usage: /warn <玩家> <理由>
+    permission: auroraplus.ops.warn
+  warnings:
+    description: 查看警告记录
+    usage: /warnings [玩家]
+    permission: auroraplus.ops.warn
+  clearwarnings:
+    description: 清除某玩家的警告
+    usage: /clearwarnings <玩家>
+    permission: auroraplus.ops.warn
+  clearchat:
+    description: 清空聊天屏
+    usage: /clearchat
+    permission: auroraplus.ops.clearchat
+  broadcast:
+    description: 全服公告
+    usage: /broadcast <内容>
+    aliases: [bc]
+    permission: auroraplus.ops.broadcast
+  history:
+    description: 查看玩家档案
+    usage: /history <玩家>
+    permission: auroraplus.ops.history
+  sudo:
+    description: 让玩家执行指令
+    usage: /sudo <玩家> <指令>
+    permission: auroraplus.ops.sudo
+  tphere:
+    description: 把玩家拉到自己身边
+    usage: /tphere <玩家>
+    permission: auroraplus.util.tphere
+  helpop:
+    description: 向管理员求助
+    usage: /helpop <内容>
+    permission: auroraplus.util.helpop
+  clearlag:
+    description: 清理掉落物
+    usage: /clearlag
+    permission: auroraplus.ops.clearlag
+  aptps:
+    description: 服务器性能报表
+    usage: /aptps
+    aliases: [perf, tpsinfo]
+    permission: auroraplus.ops.tps
+  rules:
+    description: 查看服务器规则
+    usage: /rules
+    permission: auroraplus.util.rules
+  daily:
+    description: 每日签到
+    usage: /daily
+    permission: auroraplus.util.daily
+  worth:
+    description: 查看手持物品回收价
+    usage: /worth
+    permission: auroraplus.util.worth
+  sell:
+    description: 把手持/背包物品卖给系统
+    usage: /sell hand|all
+    permission: auroraplus.util.worth
+  ban:
+    description: 封禁玩家（不带时长=永久）
+    usage: /ban <玩家> [时长] [理由]
+    permission: auroraplus.ops.ban
+  tempban:
+    description: 限时封禁
+    usage: /tempban <玩家> <时长> [理由]
+    permission: auroraplus.ops.ban
+  unban:
+    description: 解封
+    usage: /unban <玩家>
+    permission: auroraplus.ops.ban
+  banlist:
+    description: 封禁名单
+    usage: /banlist
+    permission: auroraplus.ops.ban
+  setjail:
+    description: 设置监狱点
+    usage: /setjail
+    permission: auroraplus.ops.jail
+  jail:
+    description: 关押玩家
+    usage: /jail <玩家> [分钟] [理由]
+    permission: auroraplus.ops.jail
+  unjail:
+    description: 释放玩家
+    usage: /unjail <玩家>
+    permission: auroraplus.ops.jail
+  jails:
+    description: 在押名单
+    usage: /jails
+    permission: auroraplus.ops.jail
+  shop:
+    description: 系统商店
+    usage: /shop [分类]
+    permission: auroraplus.util.shop
+  itemname:
+    description: 修改手持物品名字
+    usage: /itemname <名字|->
+    permission: auroraplus.util.itemtools
+  itemlore:
+    description: 修改手持物品简介
+    usage: /itemlore <第一行|第二行|->
+    permission: auroraplus.util.itemtools
+  glow:
+    description: 给手持物品加/去光效
+    usage: /glow
+    permission: auroraplus.util.itemtools
+  unbreakable:
+    description: 手持物品不可破坏开关
+    usage: /unbreakable
+    permission: auroraplus.util.itemtools
+  condense:
+    description: 九合一压缩
+    usage: /condense
+    permission: auroraplus.util.itemtools
+  realname:
+    description: 按昵称反查玩家名
+    usage: /realname <关键词>
+    permission: auroraplus.util.realname
+  gm:
+    description: 切换游戏模式
+    usage: /gm <0|1|2|3|s|c|a|sp> [玩家]
+    permission: auroraplus.ops.gm
+  seat:
+    description: 坐在楼梯/台阶上
+    usage: /seat
+    permission: auroraplus.util.seat
+  ap:
+    description: AuroraPlus 主命令
+    usage: /ap [status|features|reload|backup|help]
+    aliases: [auroraplus]
+  kit:
+    description: 领取配置中的礼包
+    usage: /kit [礼包名]
+    permission: auroraplus.util.kit
+  baltop:
+    description: AuroraPlus 辅助指令
+    usage: /baltop
+    permission: auroraplus.util.baltop
+  eco:
+    description: AuroraPlus 辅助指令
+    usage: /eco
+    permission: auroraplus.util.eco
+  ignore:
+    description: AuroraPlus 辅助指令
+    usage: /ignore
+    permission: auroraplus.util.ignore
+  socialspy:
+    description: AuroraPlus 辅助指令
+    usage: /socialspy
+    permission: auroraplus.util.socialspy
+  workbench:
+    description: AuroraPlus 辅助指令
+    usage: /workbench
+    permission: auroraplus.util.workbench
+  enderchest:
+    description: AuroraPlus 辅助指令
+    usage: /enderchest
+    permission: auroraplus.util.enderchest
+  anvil:
+    description: AuroraPlus 辅助指令
+    usage: /anvil
+    permission: auroraplus.util.anvil
+  invsee:
+    description: AuroraPlus 辅助指令
+    usage: /invsee
+    permission: auroraplus.util.invsee
+  more:
+    description: AuroraPlus 辅助指令
+    usage: /more
+    permission: auroraplus.util.more
+  repair:
+    description: AuroraPlus 辅助指令
+    usage: /repair
+    permission: auroraplus.util.repair
+  repairall:
+    description: AuroraPlus 辅助指令
+    usage: /repairall
+    permission: auroraplus.util.repairall
+  skull:
+    description: AuroraPlus 辅助指令
+    usage: /skull
+    permission: auroraplus.util.skull
+  who:
+    description: AuroraPlus 辅助指令
+    usage: /who
+    permission: auroraplus.util.who
+  list:
+    description: AuroraPlus 辅助指令
+    usage: /list
+    permission: auroraplus.util.list
+  seen:
+    description: AuroraPlus 辅助指令
+    usage: /seen
+    permission: auroraplus.util.seen
+  playtime:
+    description: AuroraPlus 辅助指令
+    usage: /playtime
+    permission: auroraplus.util.playtime
+  staff:
+    description: AuroraPlus 辅助指令
+    usage: /staff
+    permission: auroraplus.util.staff
+  tppos:
+    description: AuroraPlus 辅助指令
+    usage: /tppos
+    permission: auroraplus.util.tppos
+  tpall:
+    description: AuroraPlus 辅助指令
+    usage: /tpall
+    permission: auroraplus.util.tpall
+  god:
+    description: AuroraPlus 辅助指令
+    usage: /god
+    permission: auroraplus.util.god
+  speed:
+    description: AuroraPlus 辅助指令
+    usage: /speed
+    permission: auroraplus.util.speed
+  afk:
+    description: AuroraPlus 辅助指令
+    usage: /afk
+    permission: auroraplus.util.afk
+  spawn:
+    description: AuroraPlus 辅助指令
+    usage: /spawn
+    permission: auroraplus.util.spawn
+  setspawn:
+    description: AuroraPlus 辅助指令
+    usage: /setspawn
+    permission: auroraplus.util.setspawn
+  back:
+    description: AuroraPlus 辅助指令
+    usage: /back
+    permission: auroraplus.util.back
+  trash:
+    description: AuroraPlus 辅助指令
+    usage: /trash
+    permission: auroraplus.util.trash
+  hat:
+    description: AuroraPlus 辅助指令
+    usage: /hat
+    permission: auroraplus.util.hat
+  heal:
+    description: AuroraPlus 辅助指令
+    usage: /heal
+    permission: auroraplus.util.heal
+  feed:
+    description: AuroraPlus 辅助指令
+    usage: /feed
+    permission: auroraplus.util.feed
+  fly:
+    description: AuroraPlus 辅助指令
+    usage: /fly
+    permission: auroraplus.util.fly
+  vanish:
+    description: AuroraPlus 辅助指令
+    usage: /vanish
+    permission: auroraplus.util.vanish
+  near:
+    description: AuroraPlus 辅助指令
+    usage: /near
+    permission: auroraplus.util.near
+  ping:
+    description: AuroraPlus 辅助指令
+    usage: /ping
+    permission: auroraplus.util.ping
+  market:
+    description: 打开极光市场 Plus 主菜单
+    usage: /market help
+    aliases:
+      - am
+      - ah
+      - aurora
+      - auroraplus
+      - ap
+      - marketplus
+  money:
+    description: 查看余额、转账与财富排行
+    usage: /money help
+    aliases:
+      - bal
+      - balance
+  pay:
+    description: 向其他玩家转账
+    usage: /pay <玩家> <金额>
+  friend:
+    description: 好友系统：添加、删除、借款、还款
+    usage: /friend help
+    aliases:
+      - f
+      - friends
+  party:
+    description: 组队：邀请、聊天、组队博彩、组队买股
+    usage: /party help
+    aliases:
+      - pt
+      - squad
+  msg:
+    description: 给玩家发送私聊消息
+    usage: /msg <玩家> <消息>
+    aliases:
+      - tell
+      - whisper
+      - w
+      - pm
+  reply:
+    description: 回复上一条私聊
+    usage: /reply <消息>
+    aliases:
+      - r
+  claim:
+    description: 圈地系统：领地创建、信任、旗帜、删除
+    usage: /claim help
+    aliases:
+      - res
+      - residence
+      - claims
+  home:
+    description: 传送到自己的家
+    usage: /home [名称]
+  sethome:
+    description: 设置家
+    usage: /sethome [名称]
+  delhome:
+    description: 删除家
+    usage: /delhome <名称>
+  homes:
+    description: 列出所有家
+    usage: /homes
+  tpa:
+    description: 请求传送到某位玩家
+    usage: /tpa <玩家>
+  tpahere:
+    description: 请求把某位玩家传送到自己身边
+    usage: /tpahere <玩家>
+  tpaccept:
+    description: 接受传送请求
+    usage: /tpaccept [玩家]
+  tpdeny:
+    description: 拒绝传送请求
+    usage: /tpdeny [玩家]
+
+  auroraplus.use:
+    description: 允许打开市场主界面
+    default: true
+  auroraplus.sell:
+    description: 允许上架商品
+    default: true
+  auroraplus.buy:
+    description: 允许购买商品
+    default: true
+  auroraplus.finance:
+    description: 使用银行、贷款、信用卡、彩票与游戏博彩
+    default: true
+  auroraplus.stock:
+    description: 允许使用股市买卖
+    default: true
+  auroraplus.money:
+    description: 使用 /money 与 /pay
+    default: true
+  auroraplus.friend:
+    description: 使用好友与好友借贷
+    default: true
+  auroraplus.party:
+    description: 使用组队系统
+    default: true
+  auroraplus.msg:
+    description: 使用私聊
+    default: true
+  auroraplus.claim:
+    description: 使用圈地系统
+    default: true
+  auroraplus.claim.large:
+    description: 圈地上限提升到 10 万方块
+    default: false
+  auroraplus.claim.huge:
+    description: 圈地上限提升到 30 万方块
+    default: false
+  auroraplus.claim.admin:
+    description: 无视领地保护与圈地上限
+    default: op
+  auroraplus.home:
+    description: 使用家园与传送请求
+    default: true
+  auroraplus.homes.5:
+    description: 家园数量提升到 5 个
+    default: false
+  auroraplus.homes.8:
+    description: 家园数量提升到 8 个
+    default: false
+  auroraplus.admin:
+    description: 管理员命令
+    default: op
+  auroraplus.limit.20:
+    description: 将上架上限提升到 20 件
+    default: false
+  auroraplus.limit.50:
+    description: 将上架上限提升到 50 件
+    default: false
+
+  stock:
+    description: 股市行情（GUI）
+    usage: /stock
+
+  bank:
+    description: 银行存取与贷款（GUI）
+    usage: /bank
+
+  auction:
+    description: 拍卖行（GUI）
+    usage: /auction
+    aliases: [ah]
+
+  top:
+    description: 跳到当前位置最高处
+    usage: /top
+  jumpto:
+    description: 传送到准心指向的位置
+    usage: /jumpto
+  lay:
+    description: 躺下
+    usage: /lay
+  crawl:
+    description: 爬行
+    usage: /crawl
+  ride:
+    description: 骑到玩家头上
+    usage: /ride <玩家>
+  ext:
+    description: 灭掉身上的火
+    usage: /ext
+  butcher:
+    description: 清理附近生物和掉落物
+    usage: /butcher [半径]
+  stack:
+    description: 合并附近掉落物
+    usage: /stack
+  spawner:
+    description: 修改手上刷怪笼的生物
+    usage: /spawner <生物>
+  lightning:
+    description: 召唤闪电
+    usage: /lightning [玩家]
+  enchant:
+    description: 给手上物品附魔
+    usage: /enchant <附魔> [等级]
+  head:
+    description: 获取玩家头颅
+    usage: /head [玩家]
+  stats:
+    description: 查看玩家档案
+    usage: /stats [玩家]
+  compass:
+    description: 指南针指向最近的玩家
+    usage: /compass
+  motd:
+    description: 查看服务器信息
+    usage: /motd
+  worldborder:
+    description: 设置世界边界
+    usage: /worldborder <直径>
+  banip:
+    description: 封禁 IP
+    usage: /banip <IP> [原因]
+  suicide:
+    description: 自杀（需确认）
+    usage: /suicide confirm
+  toolbox:
+    description: 实用工具箱界面
+    usage: /toolbox
+  elevator:
+    description: 铁块电梯说明
+    usage: /elevator
+  info:
+    description: 服务器信息
+    usage: /info
+  status:
+    description: 服务器运行状态
+    usage: /status
+  ptop:
+    description: 在线时长排行
+    usage: /ptop
+  top10:
+    description: 排行榜总览界面
+    usage: /top10
+  tags:
+    description: 称号列表界面
+    usage: /tags
+  mytag:
+    description: 设置称号
+    usage: /mytag <名字>
+  profile:
+    description: 玩家档案界面
+    usage: /profile [玩家]
+  whois:
+    description: 查询玩家详细信息
+    usage: /whois <玩家>
+  entitycount:
+    description: 实体统计
+    usage: /entitycount
+  chunks:
+    description: 区块统计
+    usage: /chunks
+  pregen:
+    description: 预生成区块
+    usage: /pregen [半径]
+  snapshot:
+    description: 世界体积统计
+    usage: /snapshot
+  pbackup:
+    description: 备份玩家数据
+    usage: /pbackup <玩家>
+  fixlight:
+    description: 刷新方块光照
+    usage: /fixlight [半径]
+  dance:
+    description: 跳舞表情
+    usage: /dance
+  wave:
+    description: 挥手表情
+    usage: /wave
+  clap:
+    description: 鼓掌表情
+    usage: /clap
+  bow:
+    description: 鞠躬表情
+    usage: /bow
+  firework:
+    description: 放一发烟花
+    usage: /firework
+  collide:
+    description: 切换玩家碰撞
+    usage: /collide
+  trail:
+    description: 粒子轨迹开关
+    usage: /trail
+  backpack:
+    description: 便携背包（27格持久化）
+    usage: /backpack
+  grindstone:
+    description: 便携砂轮
+    usage: /grindstone
+  stonecutter:
+    description: 便携切石机
+    usage: /stonecutter
+  loom:
+    description: 便携织布机
+    usage: /loom
+  smithing:
+    description: 便携锻造台
+    usage: /smithing
+  cartography:
+    description: 便携制图台
+    usage: /cartography
+  enchanttable:
+    description: 便携附魔台
+    usage: /enchanttable
+  beacon:
+    description: 便携信标界面
+    usage: /beacon
+  milk:
+    description: 清除所有药水效果
+    usage: /milk
+  walkspeed:
+    description: 设置移动速度
+    usage: /walkspeed <0.1~1.0>
+  sort:
+    description: 整理背包
+    usage: /sort
+  nearby:
+    description: 附近玩家
+    usage: /nearby
+  res:
+    description: Residence 风格领地系统
+    usage: /res help
+    aliases: [residence, claim2, 领地]
+  autorespawn:
+    description: 死亡后自动重生
+    usage: /autorespawn
+  coords:
+    description: 动作栏坐标显示开关
+    usage: /coords
+  hud:
+    description: 显示开关总览
+    usage: /hud
+  durability:
+    description: 装备耐久提醒开关
+    usage: /durability
+  potionhud:
+    description: 药水效果 HUD 开关
+    usage: /potionhud
+  backtod:
+    description: 回到上次死亡点
+    usage: /backtod
+  equip:
+    description: 自动换上更好的装备
+    usage: /equip
+  fastfood:
+    description: 快速吃手上的食物
+    usage: /fastfood
+  hungerlock:
+    description: 锁定饥饿值
+    usage: /hungerlock
+  vein:
+    description: 连锁挖矿开关
+    usage: /vein
+  torch:
+    description: 自动火把开关
+    usage: /torch
+  fill2:
+    description: 快速铺地
+    usage: /fill2 <方块> <半径>
+  walls:
+    description: 快速建墙
+    usage: /walls <方块> <高度>
+  sphere:
+    description: 快速生成球体
+    usage: /sphere <方块> <半径>
+  path:
+    description: 沿视线铺路
+    usage: /path <方块> <长度>
+  copy:
+    description: 复制周围方块（/copy paste 粘贴）
+    usage: /copy [大小]
+  undo:
+    description: 撤销上一次建造
+    usage: /undo
+  mirror:
+    description: 把右侧建筑镜像到左侧
+    usage: /mirror [半径]
+  rotate:
+    description: 原地旋转视角
+    usage: /rotate [角度]
+  freeze:
+    description: 冻结/解冻玩家
+    usage: /freeze <玩家>
+  spectate:
+    description: 旁观某个玩家
+    usage: /spectate <玩家>
+  logs:
+    description: 最近登录记录
+    usage: /logs
+  iptop:
+    description: 同 IP 多号统计
+    usage: /iptop
+  playercount:
+    description: 在线人数统计
+    usage: /playercount
+  trade:
+    description: 发起交易请求
+    usage: /trade <玩家>
+  sun:
+    description: 设为晴天
+    usage: /sun
+  rain:
+    description: 设为下雨
+    usage: /rain
+  storm:
+    description: 设为雷暴
+    usage: /storm
+  day:
+    description: 时间设为白天
+    usage: /day
+  night:
+    description: 时间设为夜晚
+    usage: /night
+  locktime:
+    description: 锁定世界时间
+    usage: /locktime
+  lockweather:
+    description: 锁定世界天气
+    usage: /lockweather
+  worldinfo:
+    description: 世界列表详情
+    usage: /worldinfo
+  worldcreate:
+    description: 创建世界
+    usage: /worldcreate <名字> [normal|nether|end]
+  worlddel:
+    description: 卸载世界
+    usage: /worlddel <名字> confirm
+  worldgoto:
+    description: 跨世界传送
+    usage: /worldgoto <世界名>
+  worldspawnset:
+    description: 设置世界出生点
+    usage: /worldspawnset
+  worlddiff:
+    description: 世界难度
+    usage: /worlddiff [peaceful|easy|normal|hard]
+  worldseed:
+    description: 查看世界种子
+    usage: /worldseed
+  chunkinfo:
+    description: 区块信息
+    usage: /chunkinfo
+  blockinfo:
+    description: 方块详情
+    usage: /blockinfo
+  biome:
+    description: 所在生态
+    usage: /biome
+  lightlevel:
+    description: 光照等级
+    usage: /lightlevel
+  slimechunk:
+    description: 史莱姆区块判断
+    usage: /slimechunk
+  structures:
+    description: 附近结构
+    usage: /structures
+  sharecoords:
+    description: 分享坐标
+    usage: /sharecoords
+  distance:
+    description: 与玩家的距离
+    usage: /distance <玩家>
+  timer:
+    description: 个人计时器
+    usage: /timer <秒数>
+  note:
+    description: 个人便签
+    usage: /note [内容|del <n>|clear]
+  todo:
+    description: 待办清单
+    usage: /todo [内容|done <n>|clear]
+  calc:
+    description: 计算器
+    usage: /calc 1+2*3
+  roll:
+    description: 掷骰子
+    usage: /roll [上限]
+  choose:
+    description: 随机选一个
+    usage: /choose a b c
+  uuid:
+    description: 查询 UUID
+    usage: /uuid [玩家]
+  latency:
+    description: 查询延迟
+    usage: /latency [玩家]
+  serverinfo:
+    description: 服务器信息
+    usage: /serverinfo
+  tpslog:
+    description: TPS 历史
+    usage: /tpslog
+  mem:
+    description: 内存占用
+    usage: /mem
+  uptime:
+    description: 运行时长
+    usage: /uptime
+  itemdb:
+    description: 物品资料
+    usage: /itemdb [名字]
+  recipe:
+    description: 合成配方
+    usage: /recipe [物品]
+  potioninfo:
+    description: 药水效果资料
+    usage: /potioninfo
+  enchantinfo:
+    description: 附魔详情
+    usage: /enchantinfo
+  book:
+    description: 给一本可写的书
+    usage: /book
+  sign:
+    description: 编辑告示牌
+    usage: /sign set <1-4> <文字>
+  inspect:
+    description: 方块操作记录
+    usage: /inspect
+  staffchat:
+    description: 管理聊天开关
+    usage: /staffchat
+  adminmode:
+    description: 管理模式（创造+飞行+隐身）
+    usage: /adminmode
+  lockdown:
+    description: 封锁服务器
+    usage: /lockdown
+  playernote:
+    description: 玩家备注
+    usage: /playernote <玩家> [内容]
+  althistory:
+    description: 玩家登录历史
+    usage: /althistory
+  altcheck:
+    description: 同 IP 小号检测
+    usage: /altcheck
+  chatlog:
+    description: 聊天记录
+    usage: /chatlog
+  cmdlog:
+    description: 命令记录
+    usage: /cmdlog
+  lagcheck:
+    description: 性能检查
+    usage: /lagcheck
+  chunkclear:
+    description: 清理附近实体
+    usage: /chunkclear [半径]
+  forceunload:
+    description: 卸载当前区块
+    usage: /forceunload
+  xraycheck:
+    description: 挖矿比例检测
+    usage: /xraycheck
+  vanishlist:
+    description: 隐身玩家列表
+    usage: /vanishlist
+  freezeall:
+    description: 冻结/解冻所有人
+    usage: /freezeall
+  backupworld:
+    description: 备份当前世界
+    usage: /backupworld
+  setspawnall:
+    description: 所有人回出生点
+    usage: /setspawnall
+  healall:
+    description: 治疗所有人
+    usage: /healall
+  feedall:
+    description: 喂饱所有人
+    usage: /feedall
+  quest:
+    description: 每日任务
+    usage: /quest [claim]
+  level:
+    description: 等级信息
+    usage: /level
+  slot:
+    description: 老虎机
+    usage: /slot [金额]
+  blackjack:
+    description: 21 点
+    usage: /blackjack [金额]
+  coinflip:
+    description: 抛硬币
+    usage: /coinflip <正|反> <金额>
+  duel:
+    description: 决斗
+    usage: /duel <玩家>|accept
+  team:
+    description: 组队
+    usage: /team invite|accept|leave
+  marriage:
+    description: 结婚
+    usage: /marriage <玩家>|accept|divorce
+  voucher:
+    description: 兑换券
+    usage: /voucher create <金额>|redeem <码>
+  tax:
+    description: 税率信息
+    usage: /tax
+  salary:
+    description: 领工资
+    usage: /salary
+  ticket:
+    description: 买彩票
+    usage: /ticket [数量]
+  pricecheck:
+    description: 查物品回收价
+    usage: /pricecheck [物品]
+  networth:
+    description: 总资产
+    usage: /networth
+  income:
+    description: 收入统计
+    usage: /income
+  expense:
+    description: 支出统计
+    usage: /expense
+  budget:
+    description: 每日预算
+    usage: /budget [金额]
+  loan:
+    description: 贷款
+    usage: /loan borrow|repay <金额>
+  interest:
+    description: 利息说明
+    usage: /interest
+  invest:
+    description: 投资
+    usage: /invest <金额>
+  mount:
+    description: 召唤坐骑
+    usage: /mount [horse|pig|camel|boat]
+  pet:
+    description: 召唤宠物
+    usage: /pet [名字|remove]
+  bubble:
+    description: 气泡特效
+    usage: /bubble
+  wings:
+    description: 粒子翅膀
+    usage: /wings
+  particle:
+    description: 播放粒子
+    usage: /particle [heart|flame|note|snow]
+  emoji:
+    description: 表情
+    usage: /emoji <名字>
+  namecolor:
+    description: 名字颜色
+    usage: /namecolor <颜色>
+  chatcolor:
+    description: 聊天颜色
+    usage: /chatcolor <颜色>
+  prefix:
+    description: 聊天前缀
+    usage: /prefix <文字|clear>
+  suffix:
+    description: 聊天后缀
+    usage: /suffix <文字|clear>
+  hologram:
+    description: 全息文字
+    usage: /hologram <文字>|remove
+  npc:
+    description: 生成 NPC
+    usage: /npc <名字>
+  statue:
+    description: 生成自己的雕像
+    usage: /statue
+  paint:
+    description: 给脚下上色
+    usage: /paint [方块]
+  blueprint:
+    description: 蓝图保存/还原
+    usage: /blueprint save|load <名字>
+  schematic:
+    description: 建筑保存
+    usage: /schematic [名字]
+  buildcopy:
+    description: 建筑复制
+    usage: /buildcopy [paste]
+  music:
+    description: 播放音符音乐
+    usage: /music [scale|levelup|sad|alert]
+  joke:
+    description: 讲个笑话
+    usage: /joke
+  riddle:
+    description: 出个谜语
+    usage: /riddle
+  hotbar:
+    description: 保存/载入快捷栏
+    usage: /hotbar save|load|list|delete [名字]
+permissions:
+  auroraplus.ops.ban:
+    default: op
+  auroraplus.ops.jail:
+    default: op
+  auroraplus.ops.gm:
+    default: op
+  auroraplus.util.shop:
+    default: true
+  auroraplus.util.itemtools:
+    default: op
+  auroraplus.util.realname:
+    default: true
+  auroraplus.util.seat:
+    default: true
+  auroraplus.ops.mute:
+    default: op
+  auroraplus.ops.kick:
+    default: op
+  auroraplus.ops.warn:
+    default: op
+  auroraplus.ops.clearchat:
+    default: op
+  auroraplus.ops.broadcast:
+    default: op
+  auroraplus.ops.history:
+    default: op
+  auroraplus.ops.sudo:
+    default: op
+  auroraplus.ops.clearlag:
+    default: op
+  auroraplus.ops.tps:
+    default: op
+  auroraplus.util.tphere:
+    default: op
+  auroraplus.util.helpop:
+    default: true
+  auroraplus.util.rules:
+    default: true
+  auroraplus.util.daily:
+    default: true
+  auroraplus.util.worth:
+    default: true
+  auroraplus.util.nick:
+    default: true
+  auroraplus.auth.use:
+    default: true
+  auroraplus.auth.admin:
+    default: op
+  auroraplus.lock.use:
+    default: true
+  auroraplus.lock.bypass:
+    default: op
+  auroraplus.util.players:
+    default: op
+  auroraplus.world.admin:
+    default: op
+  auroraplus.whitelist.admin:
+    default: op
+  auroraplus.restart.admin:
+    default: op
+  auroraplus.minigame.use:
+    default: true
+  auroraplus.minigame.admin:
+    default: op
+  auroraplus.util.menu:
+    default: true
+  auroraplus.util.trash:
+    default: true
+  auroraplus.util.kit:
+    default: true
+  auroraplus.kit.vip:
+    default: op
+  auroraplus.util.warp:
+    default: true
+  auroraplus.util.setwarp:
+    default: op
+  auroraplus.util.delwarp:
+    default: op
+  auroraplus.util.warps:
+    default: true
+  auroraplus.util.mail:
+    default: true
+  auroraplus.util.baltop:
+    default: op
+  auroraplus.util.eco:
+    default: op
+  auroraplus.util.ignore:
+    default: op
+  auroraplus.util.socialspy:
+    default: op
+  auroraplus.util.workbench:
+    default: op
+  auroraplus.util.enderchest:
+    default: op
+  auroraplus.util.anvil:
+    default: op
+  auroraplus.util.invsee:
+    default: op
+  auroraplus.util.more:
+    default: op
+  auroraplus.util.repair:
+    default: op
+  auroraplus.util.repairall:
+    default: op
+  auroraplus.util.skull:
+    default: op
+  auroraplus.util.who:
+    default: op
+  auroraplus.util.list:
+    default: op
+  auroraplus.util.seen:
+    default: op
+  auroraplus.util.playtime:
+    default: op
+  auroraplus.util.staff:
+    default: op
+  auroraplus.util.tppos:
+    default: op
+  auroraplus.util.tpall:
+    default: op
+  auroraplus.util.god:
+    default: op
+  auroraplus.util.speed:
+    default: op
+  auroraplus.util.afk:
+    default: op
+

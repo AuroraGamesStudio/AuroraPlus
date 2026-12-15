@@ -1,0 +1,83 @@
+# AuroraPlus
+
+**一个 jar 顶三十个。** Minecraft Paper / Purpur 1.21.x 综合服务器插件 —— 经济、市场、拍卖、股市、银行、领地、19 种小游戏、完整管理工具，共 **304 条命令**，全部自带 GUI。
+
+- 适用：Paper / Purpur **1.21.x**，Java **21**
+- 当前版本：**1.9.0**
+- 单一 jar 即可运行；Vault / PlaceholderAPI / PlayerPoints 存在时自动对接
+- 内置 SQLite / H2 / MySQL 三套驱动，腐竹不用再装数据库插件
+
+## 下载
+
+发布版本见 [Releases](../../releases)：
+
+| 文件 | 说明 |
+| --- | --- |
+| `AuroraPlus-1.9.0.jar` | **未混淆**发布版，推荐。类名方法名全可读，可反编译审计 |
+| `AuroraPlus-1.9.0-obf.jar` | 混淆版，类名压缩，功能完全一致 |
+| `AuroraPlus-1.9.0-src.zip` | 源码快照 |
+
+把 jar 丢进 `plugins/` 重启即可。首次启动自动生成 `config.yml`（27 段配置）和 `AuroraPlus.db`。
+
+## 功能概览
+
+| 模块 | 内容 |
+| --- | --- |
+| 经济 | 货币、余额、转账、工资、税收、国库、贷款、信用卡、储蓄卡、净资产 |
+| 市场 | 一口价市场、拍卖、限价单、股票、商店、收购箱、签到、彩票、赌玩 |
+| 领地 | Residence 风格：8 项权限 + 40 个旗标、子区域、租售、GUI 管理 |
+| 社交 | 好友、组队、私聊、邮件、公会、结婚、举报 |
+| 小游戏 | 19 种玩法 × 57 张地图：起床战争、幸运支柱、心跳水立方、雪块坠落、跑酷、占点之王、躲猫猫… |
+| 管理 | 处罚、封禁、监狱、查档、回档、世界管理、白名单、自动重启、备份 |
+| 工具 | 铁块电梯、一键建造、镜像、蓝图、HUD、便签、书签、配方查询等上百项 |
+
+- 完整命令表：[`docs/COMMANDS.md`](docs/COMMANDS.md)（304 条）
+- 配置说明：[`docs/CONFIG.md`](docs/CONFIG.md)（`config.yml` 全文带注释）
+- 早期功能清单（1.6.x 时期）：[`docs/FEATURES-1.6.md`](docs/FEATURES-1.6.md)
+
+## 构建
+
+### 方式一：Gradle（推荐）
+
+```bash
+git clone https://github.com/AuroraGamesStudio/AuroraPlus.git
+cd AuroraPlus
+mkdir -p libs      # 可选：放入 PlaceholderAPI.jar / PlayerPoints.jar 以编译这两个软依赖
+gradle shadowJar   # 仓库未附带 wrapper，请用本机 Gradle 8.x
+# 产物：build/libs/AuroraPlus-1.9.0.jar
+```
+
+### 方式二：纯 JDK（不使用 Gradle）
+
+```bash
+mkdir -p libs
+# 往 libs/ 放入：paper-api-1.21.4.jar、VaultAPI-1.7.jar、
+#               sqlite-jdbc-3.47.1.0.jar、mysql-connector-j-8.4.0.jar、h2-2.3.232.jar
+JDK=/path/to/jdk-21 ./scripts/build.sh
+# 产物：build/AuroraPlus-1.9.0.jar
+```
+
+## 依赖
+
+| 插件 | 必需 | 说明 |
+| --- | --- | --- |
+| Vault | 否 | 有则把内置经济暴露给 Vault，没有照常运行 |
+| PlaceholderAPI | 否 | 提供 `%auroraplus_*%` 变量 |
+| PlayerPoints | 否 | 点券货币互通 |
+| ProtocolLib | 否 | 仅独立插件 ArcMenu 需要，本体不依赖 |
+
+## 网络访问
+
+唯一外联：首次启动时，若小游戏地图目录为空，从 `minigames.map-base-url`（默认 `https://api.catmeowgo.top/maps/`）下载地图包（`maps.json` + 每图一个 zip）。把 `minigames.auto-download` 设为 `false`，或把地址改成本地镜像，即可完全离线。
+
+**没有遥测、没有统计上报、不发送任何服务器或玩家数据。**
+
+## 许可
+
+源码在此开放用于**审计与二次开发协商**。正式 License 尚未最终确定，在此之前作者保留所有权利 —— 请勿二次分发修改版；商用授权请联系作者。
+
+## 相关链接
+
+- 文档站：[catmeowgo/auroraplus-wiki](https://github.com/catmeowgo/auroraplus-wiki)（私有，部署在 Cloudflare Pages）
+- 团队：[AuroraGamesStudio](https://github.com/AuroraGamesStudio)
+- 插件本体：[AuroraPlusUI](https://github.com/AuroraGamesStudio)（自定义界面，付费发行）

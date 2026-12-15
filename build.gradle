@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.0'
+}
+
+group = 'com.aurora.studio'
+version = '1.9.0'
+description = 'AuroraPlus — 一个 jar 顶三十个的 Minecraft 综合服务器插件'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://jitpack.io' }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    compileOnly 'com.github.MilkBowl:VaultAPI:1.7'
+
+    // 可选软依赖：把 PlaceholderAPI.jar / PlayerPoints.jar 放进 libs/ 即可参与编译
+    // 未放入时，涉及它们的两个类会走反射降级，不影响其余功能构建
+    compileOnly fileTree(dir: 'libs', include: ['PlaceholderAPI*.jar', 'PlayerPoints*.jar'])
+
+    implementation 'org.xerial:sqlite-jdbc:3.47.1.0'
+    implementation 'com.mysql:mysql-connector-j:8.4.0'
+    implementation 'com.h2database:h2:2.3.232'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar { enabled = false }
+
+shadowJar {
+    archiveBaseName = 'AuroraPlus'
+    archiveClassifier = ''
+    archiveVersion = project.version
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    exclude 'module-info.class'
+    mergeServiceFiles()
+}
+
+build.dependsOn shadowJar
