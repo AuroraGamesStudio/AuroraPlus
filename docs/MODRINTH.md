@@ -1,6 +1,6 @@
 # AuroraPlus
 
-> **One plugin instead of thirty.** Economy, market, auction, stock market, bank, Residence-style land claims, **20 minigames on 57 maps**, full admin toolkit and **328 commands** — every single one of them with a GUI. Runs on **Paper 1.16.5 → 26.3**.
+> **One plugin instead of thirty.** Economy, market, auction, stock market, bank, Residence-style land claims, minigames, full admin toolkit and hundreds of commands — every single one of them with a GUI.
 
 ---
 
@@ -11,8 +11,8 @@ Running a Minecraft server usually means stacking 20–30 plugins: an economy pl
 AuroraPlus puts all of it in **one jar, one config, one permission tree**, drawn in one consistent visual style. Install it, run `/menu`, and the whole server is operable from chest GUIs — players never have to memorise a command.
 
 - **Zero hard dependencies** — SQLite, H2 and MySQL drivers are all bundled, so a bare Paper server works out of the box.
-- **One entry point** — `/menu` opens a 40-icon hub; everything else is one click away.
-- **328 commands**, all documented, all with in-game help.
+- **One entry point** — `/menu` opens a single hub; everything else is one click away.
+- **Every command documented** and reachable from in-game help — no wiki lookup needed.
 - **One permission tree** — `auroraplus.util.*` for players, `auroraplus.ops.*` for staff.
 - **One jar for every version** — 1.16.5 through 26.3, both the old `1.21.x` scheme and the new 2026 `26.x` scheme.
 
@@ -24,17 +24,17 @@ AuroraPlus puts all of it in **one jar, one config, one permission tree**, drawn
 Market with per-player listing limits and tax, auction house, system shop with categories, sign shops, stock market with limit orders, bank with savings and loans, credit cards and debit cards, item worth table (`/worth`, `/sell`), treasury, economy ledger, daily check-in, player-to-player payments, baltop, `/roll` dice and `/slot` slot machine, lottery, and a transaction recorder viewable through `/market transaction`.
 
 ### Land claims (Residence style)
-Cube-based claims with a wooden hoe selection, **8 permission nodes** (`build` `destroy` `use` `container` `enter` `move` `tp` `anchor`) and **40 flags** (`pvp`, `explosion`, `tnt`, `fire`, `piston`, `trample`, `mob-spawning`, `keep-inventory`, `no-fly`, `no-command`, `no-chat`, …). Sub-zones inherit from parents, per-player and per-group permissions, sale/rent market, area and count limits by permission.
+Cube-based claims with a wooden hoe selection, **8 permission nodes** (`build` `destroy` `use` `container` `enter` `move` `tp` `anchor`) and **40+ flags** (`pvp`, `explosion`, `tnt`, `fire`, `piston`, `trample`, `mob-spawning`, `keep-inventory`, `no-fly`, `no-command`, `no-chat`, …). Sub-zones inherit from parents, per-player and per-group permissions, sale/rent market, area and count limits by permission.
 
 **`/doorlock`** — lock any wooden door, trapdoor or fence gate and unlock it by password, fingerprint whitelist or a physical key item.
 
-### 20 minigames, 57 maps
+### Minigames
 `SPLEEF` `TNTRUN` `SUMO` `PARKOUR` `LMS` `KOTH` `OITC` `TNT_TAG` `MUSICAL_CHAIRS` `HOT_POTATO` `RED_LIGHT` `SNOWBALL` `HIDE_SEEK` `DUEL` `DEATH_RUN` `PILLARS` **`BEDWARS`** **`LUCKY_PILLARS`** **`WATER_CUBE`** **`GOST`**
 
 Maps are auto-synced from a configurable map library on first start (`minigames.map-base-url`), so a fresh server has playable arenas in minutes. Drop your own world folder in with an `arena.yml` and it is picked up automatically.
 
 ### Gost — infection mode
-A full Ghost / CrossFire-style infection mode built in, not a stripped-down extra: mother-ghost selection, infection chains, human survivors, 20-second prep phase, 420-second rounds, entry fee flowing into the prize pool, and payouts split by survival time and infection count. Nineteen managers drive the round — area, team, bot, item spawn, action bar, heartbeat, dark effect, divine guardian, ghost particles, saturation, sound and particle compat. The map world mounts as a standalone world with three-tier lookup: **map library → `gost_map` in the server root → map bundled in the jar**. Players use `/gost`, staff use `/gostadmin`.
+A full Ghost / CrossFire-style infection mode built in, not a stripped-down extra: mother-ghost selection, infection chains, human survivors, a configurable prep phase and round length, entry fee flowing into the prize pool, and payouts split by survival time and infection count. Dedicated managers drive the round — area, team, bot, item spawn, action bar, heartbeat, dark effect, divine guardian, ghost particles, saturation, sound and particle compat. The map world mounts as a standalone world with three-tier lookup: **map library → `gost_map` in the server root → map bundled in the jar**. Players use `/gost`, staff use `/gostadmin`.
 
 ### Admin toolkit
 Player panel, profiles, `/inspect` block audit, `/xraycheck` mining ratio, `/altcheck` alt detection, chat/command logs with staff chat, `/adminmode`, `/lockdown`, `/freeze`, `/vanish`, jail, mute/warn/ban system with IP bans, maintenance mode, whitelist GUI, auto-restart with countdown, world backup, chunk pre-generation, entity/lag diagnostics, `/ap reload`.
@@ -43,13 +43,13 @@ Player panel, profiles, `/inspect` block audit, `/xraycheck` mining ratio, `/alt
 World create/unload/teleport/spawn/difficulty/seed, time and weather control with locking, chunk/block/biome/light/slime-chunk/structure inspection, world border.
 
 ### Build helpers
-`/fill2` `/walls` `/sphere` `/path` `/buildcopy` `/mirror` `/undo` (10-step undo) `/blueprint save|load` — fast placeholder building without WorldEdit.
+`/fill2` `/walls` `/sphere` `/path` `/buildcopy` `/mirror` `/undo` (multi-step undo) `/blueprint save|load` — fast placeholder building without WorldEdit.
 
 ### Social & fun
 Guilds with treasury, teams, marriages, duels, friends, party, **offline mailbox with items and money attached**, reports, nicknames, name/chat colours, prefixes and suffixes, particles, wings, pets, mounts, holograms, NPCs, statues, emoji, jokes, riddles, note-block music.
 
 ### Quality of life
-Coordinates HUD, potion HUD, durability warnings, auto-respawn, death point return, quick equip, hunger lock, vein mining, auto torch, furniture seats, portable crafting stations, backpack, hotbar presets, item renaming/lore/glow, calculator, dice, timers, to-do list, and 100 more.
+Coordinates HUD, potion HUD, durability warnings, auto-respawn, death point return, quick equip, hunger lock, vein mining, auto torch, furniture seats, portable crafting stations, backpack, hotbar presets, item renaming/lore/glow, calculator, dice, timers, to-do list, and dozens more.
 
 ---
 
@@ -65,7 +65,7 @@ Everything is generated on first start:
 
 ```
 plugins/AuroraPlus/
-├── config.yml        # 30 sections, everything is a switch
+├── config.yml        # every subsystem is a switch
 ├── AuroraPlus.db     # SQLite (auto-falls back to H2)
 ├── blueprints/       # saved structures
 ├── backups/          # world backups
@@ -75,12 +75,12 @@ plugins/AuroraPlus/
 
 ## Configuration
 
-`config.yml` is split into 30 documented sections. The three you will touch first:
+`config.yml` is split into fully documented sections. The three you will touch first:
 
 | Section | What it does |
 |---|---|
 | `features` | Master switches — one `true/false` per subsystem (market, auction, bank, claims, stock, minigames, gost, …) |
-| `extra` | 50 quality-of-life switches (welcome title, fall protection, water breath, anti-spam, command cooldown, …) |
+| `extra` | Dozens of quality-of-life switches (welcome title, fall protection, water breath, anti-spam, command cooldown, …) |
 | `features100` | Numbers for the extended set — quest reward, salary, investment rate, loan interest, lottery price and pool |
 
 `database.type` supports `AUTO`, `SQLITE`, `H2` and `MYSQL`. `AUTO` starts with SQLite and silently falls back to the bundled H2 when the native library cannot load (Android hosts, stripped JREs).
@@ -140,7 +140,7 @@ AuroraPlus bundles three JDBC drivers so a bare server needs no database plugin.
 | H2 Database Engine (`com.h2database:h2`) | 2.x | MPL-2.0 or EPL-1.0 | https://github.com/h2database/h2database |
 | MySQL Connector/J (`com.mysql:mysql-connector-j`) | 8.x | GPL-2.0 with Universal FOSS Exception | https://github.com/mysql/mysql-connector-j |
 
-No code in these packages was modified. Their native libraries (`.so` / `.dll` / `.dylib`) are included as shipped upstream — that is why the jar is ~23 MB instead of ~5 MB. If your host prefers to supply its own drivers, set `database.type` to match an already-present driver and the bundled ones are simply unused.
+No code in these packages was modified. Their native libraries (`.so` / `.dll` / `.dylib`) are included as shipped upstream — that is why the jar is larger than a typical plugin jar. If your host prefers to supply its own drivers, set `database.type` to match an already-present driver and the bundled ones are simply unused.
 
 Everything else in the jar is original AuroraPlus code, published under GPL-3.0 at https://github.com/AuroraGamesStudio/AuroraPlus.
 
@@ -152,15 +152,15 @@ GPL-3.0. Redistribution of modified builds must keep the original attribution.
 
 ## 中文简介
 
-**一个插件干掉三十个。** 经济、市场、拍卖、股市、银行、Residence 风格领地（8 项权限 + 40 个旗标）、**20 种小游戏 × 57 张地图**、完整管理工具，共 **328 条命令**，全部带 GUI，支持 **Paper 1.16.5 ~ 26.3**。
+**一个插件干掉三十个。** 经济、市场、拍卖、股市、银行、Residence 风格领地（8 项权限 + 40+ 个旗标）、小游戏、完整管理工具，共数百条命令，全部带 GUI。
 
 - 只装一个 jar，SQLite / H2 / MySQL 三套驱动全部内置，无强制依赖
 - `/menu` 一页 40 个图标，玩家不用背指令
-- 首次启动自动生成 30 段配置，`/ap reload` 热重载
+- 首次启动自动生成全套带注释的配置，`/ap reload` 热重载
 - 同一份 jar 从 1.16.5 跑到 26.3，旧命名（1.21.x）与新命名（26.1 / 26.2 / 26.3）都认
-- 328 条命令、5.7 万行源码
+- 单一 jar，无模块拆分，不必和别的插件抢类路径
 
-**新增**：Gost 生化对抗作为第 20 种小游戏内置（鬼抓人 / CF 生化，母体鬼感染人类，入场费进奖池），地图走小游戏地图库分发；领地门锁 `/doorlock` 支持密码 / 指纹 / 钥匙三种解锁。
+**小游戏**：Gost 生化对抗内置（鬼抓人 / CF 生化，母体鬼感染人类，入场费进奖池），地图走小游戏地图库分发；领地门锁 `/doorlock` 支持密码 / 指纹 / 钥匙三种解锁。
 
 **Java 对照**：1.16.5 用 Java 16，1.17~1.20.4 用 Java 17，1.20.5~1.21.11 用 Java 21，26.1 及以上用 Java 25。
 
