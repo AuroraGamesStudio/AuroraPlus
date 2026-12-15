@@ -64,7 +64,6 @@ JDK=/path/to/jdk-21 ./scripts/build.sh
 | Vault | 否 | 有则把内置经济暴露给 Vault，没有照常运行 |
 | PlaceholderAPI | 否 | 提供 `%auroraplus_*%` 变量 |
 | PlayerPoints | 否 | 点券货币互通 |
-| ProtocolLib | 否 | 仅独立插件 ArcMenu 需要，本体不依赖 |
 
 ## 网络访问
 
