@@ -86,6 +86,7 @@ public final class AuroraPlusPlugin extends JavaPlugin {
     private com.aurora.studio.plus.feature.WorldAdmin worldAdmin;
     private com.aurora.studio.plus.feature.WhitelistGui whitelistGui;
     private com.aurora.studio.plus.feature.AutoRestart autoRestart;
+    private com.aurora.studio.plus.gost.Gost gost;
     private com.aurora.studio.plus.minigame.MinigameManager minigames;
     private com.aurora.studio.plus.minigame.MinigameGui minigameGui;
     private ExpiryTask expiryTask;
@@ -383,6 +384,12 @@ public final class AuroraPlusPlugin extends JavaPlugin {
         } else {
             hint("minigames", "mg");
         }
+        if (this.features.gost()) {
+            this.gost = new com.aurora.studio.plus.gost.Gost(this);
+            this.gost.enable();
+        } else {
+            hint("gost", "gost", "gostadmin");
+        }
         if (this.features.autoRestart()) {
             this.autoRestart = new com.aurora.studio.plus.feature.AutoRestart(this);
             getServer().getPluginManager().registerEvents(this.autoRestart, this);
@@ -566,15 +573,18 @@ public final class AuroraPlusPlugin extends JavaPlugin {
         }
         if (jail != null) {
             jail.stop();
+        }
         if (auth != null) {
             auth.stop();
         }
         if (autoRestart != null) {
             autoRestart.stop();
         }
+        if (gost != null) {
+            gost.disable();
+        }
         if (minigames != null) {
             minigames.stop();
-        }
         }
         if (achievements != null) {
             achievements.stop();

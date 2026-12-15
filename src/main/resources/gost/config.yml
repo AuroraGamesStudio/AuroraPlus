@@ -1,0 +1,195 @@
+# Gost 插件配置文件
+# 版本: 2.3.2
+# Minecraft: 1.20.x
+
+ScriptIrc-config-version: 29
+
+# 游戏设置
+game:
+  duration: 420 # 游戏时长（秒），默认7分钟
+  preparation-time: 20 # 准备时间（秒）
+  queue-time: 60 # 队列等待时间（秒）
+  min-players: 2 # 最小玩家数
+  max-players: 16 # 最大玩家数
+  max-games: 1 # 最大同时游戏数（0=禁止新游戏）
+  match-queue-time: 30 # 匹配队列时间（秒），队列满员后等待多久开始游戏
+
+# 经济设置
+economy:
+  entry-fee: 100.0 # 入场费
+  server-bonus: 5000.0 # 服务器奖金
+
+# 额外奖励设置（游戏结束后结算，由服务器额外支付，与奖池分离）
+reward:
+  redeem-ghost: 100        # 成功救赎一名鬼玩家获得的游戏币
+  kill-normal: 50          # 猎魔人击杀一名普通鬼玩家获得的游戏币
+  kill-mother: 100         # 猎魔人击杀一名母体鬼玩家获得的游戏币
+
+# 道具设置
+items:
+  adrenaline:
+    duration: 10 # 肾上腺素持续时间（秒）
+    speed-level: 2 # 肾上腺素速度等级
+  frenzy:
+    duration: 10 # 狂暴持续时间（秒）
+    speed-level: 2 # 狂暴速度等级
+  ice-ball:
+    slow-duration: 4 # 凝冰球减速持续时间（秒）
+    slow-level: 4 # 凝冰球减速等级
+  soul-control:
+    freeze-duration: 6 # 控魂术冻结持续时间（秒）
+    cooldown: 18 # 控魂术冷却时间（秒）
+  teleport-pearl:
+    cooldown: 20 # 传送珍珠冷却时间（秒）
+  stinky-steak:
+    speed-duration: 14 # 臭牛排速度效果持续时间（秒）
+    speed-level: 1 # 臭牛排速度效果等级（1=速度II）
+    glowing-duration: 10 # 臭牛排发光效果持续时间（秒）
+    cooldown: 30 # 臭牛排冷却时间（秒）
+  soul-detector:
+    duration: 25 # 灵魂探测器暴露持续时间（秒）
+    cooldown: 35 # 灵魂探测器冷却时间（秒）
+  second-chance:
+    cooldown: 180 # 一次机会冷却时间（秒）
+    human-speed-duration: 10 # 人类玩家速度效果持续时间（秒）
+    human-speed-level: 2 # 人类玩家速度效果等级
+    human-glowing-duration: 10 # 人类玩家高亮效果持续时间（秒）
+    ghost-slow-duration: 7 # 鬼玩家缓慢效果持续时间（秒）
+    ghost-slow-level: 1 # 鬼玩家缓慢效果等级
+
+# 效果设置
+effects:
+  mother-ghost-blindness-duration: 20 # 母体失明持续时间（秒）
+  ghost-immobilize-duration: 20 # 母体鬼固定时间（秒）
+  ghost-sense-duration: 5 # 幽灵感知高亮持续时间（秒）
+  infection-lightning: true # 感染时是否显示闪电
+  infection-sound: true # 感染时是否播放音效
+  minute-glowing:
+    enabled: true # 是否启用每分钟高亮效果
+    duration: 5 # 高亮持续时间（秒）
+    interval: 60 # 触发间隔时间（秒）
+
+# 鬼转人类功能设置
+ghost-to-human:
+  enabled: false # 是否启用鬼转人类功能
+  remaining-time: 180 # 剩余多少秒时触发（默认3分钟）
+  count: 1 # 转换数量
+
+# 游戏血量设置
+health:
+  max-health: 10.0 # 游戏期间玩家的最大生命值（默认10颗心，即20点生命值）
+  # 推荐添加Injured Effects模组并限制最大生命值为4.0以下，可以添加恐怖氛围
+
+# 黑暗效果设置
+dark-effect:
+  enabled: true # 是否启用黑暗效果（给予所有玩家黑暗视觉效果，不降低移动速度）
+  duration: 999999 # 黑暗效果持续时间（秒），设置为极大值以持续整个游戏
+  amplifier: 0 # 黑暗效果等级（0为默认）
+
+# 心跳声设置
+heartbeat:
+  enabled: true # 是否启用心跳声效果（游戏过程中人类玩家听到监守者心跳声）
+  interval: 10 # 心跳声播放间隔（秒）
+
+# 局内饱食度设置（v2.3.2）
+food:
+  enabled: true                    # 是否启用局内饱食度功能（开局回满/阵容切换回满/猎魔人阶段锁定/蹲下恢复）
+  regenerate-per-second: 1         # 人类：按住蹲下每秒恢复的饱食度（点），需持续按住蹲下1秒后才开始恢复
+  ghost-regenerate-interval: 0.8   # 鬼：按住蹲下每N秒恢复1点饱食度（默认0.8秒，比人类快），同样需按住1秒后才开始
+
+# 区域选择设置
+area:
+  selection-tool: MAGMA_CREAM # 选区工具物品（默认为岩浆膏）
+  max-areas: 20 # 最大存档区域数量
+  auto-teleport: true # 是否自动传送到区域
+  ignore-y-axis: false # 是否忽略Y轴检查（设为true时，区域检查只考虑X和Z坐标）
+
+# 道具刷新设置
+item-spawn:
+  enabled: true              # 是否启用道具刷新
+  interval: 60               # 刷新间隔（秒）
+  max-per-refresh: 3         # 每次刷新数量上限
+  max-per-player: 1          # 每位玩家最多获得数量
+
+# 语言设置
+language:
+  default: zh_CN             # 默认语言: zh_CN (中文), en_US (英文)
+  auto-detect: true          # 是否自动检测玩家语言（基于客户端语言）
+  max-item-types-per-player: 6 # 玩家最多拥有的道具种类数量
+
+# 神圣守护设置
+# 神圣守护系统设置（v2.2.2重构）
+divine-guardian:
+  enabled: true              # 是否启用神圣守护系统
+  trigger-human-count: 2     # 触发神圣守护的人类玩家数量（最后N位人类）
+  broadcast: true            # 是否广播神圣守护触发消息
+  
+  # 神圣守护效果设置
+  holy-guardian:
+    teleport-attacker: true  # 随机传送尝试感染的鬼
+    teleport-radius: 10.0    # 随机传送半径（方块）
+    effect-duration: 30      # 神圣守护效果持续时间（秒），0表示永久直到猎魔人阶段
+    defense-charges: 3       # 神圣守护可抵挡的攻击次数
+    
+  # 猎魔人阶段设置
+  demon-hunter:
+    phase-start-time: 90     # 猎魔人阶段开始时间（游戏剩余秒数）
+    max-uses: 1              # 神之救赎道具使用次数（固定单次使用）
+    holy-redemption-cooldown: 10 # 神之救赎冷却时间（秒）
+    holy-guardian-on-phase: true  # 猎魔人阶段：成为猎魔人的玩家是否获得/刷新神圣守护效果
+    
+    # 收割者道具设置
+    reaper-weapon:
+      damage-per-hit: 1      # 每次攻击伤害
+      hits-to-kill: 2        # 击杀所需攻击次数
+      attack-cooldown: 2.0   # 攻击冷却时间（秒）
+      enchant-glow: true     # 是否显示附魔光效
+    
+    # 击杀奖励设置
+    kill-rewards:
+      demon-hunter-kill-reward: 0.3  # 猎魔人击杀鬼获得的奖金比例（从人类奖池分配）
+      mother-kill-demon-hunter-reward: 0.5  # 母体击杀猎魔人获得的奖金比例（高于感染奖励）
+    
+    # 复活机制设置
+    respawn:
+      enabled: true          # 是否启用鬼玩家复活机制
+      respawn-time: 15       # 复活时间（秒）
+    
+    # 血量设置（猎魔人阶段）
+    health:
+      ghost-normal: 2.0      # 普通鬼血量（猎魔人阶段）
+      ghost-mother: 3.0      # 母体鬼血量（猎魔人阶段）
+      demon-hunter: 2.0      # 猎魔人血量（猎魔人阶段）
+      mother-attack-damage: 1.0  # 母体攻击猎魔人造成的伤害
+      no-healing: true       # 猎魔人阶段禁止回血
+    
+    # 母体新增设置
+    additional-mother:
+      enabled: true          # 是否在猎魔人阶段新增母体
+      player-threshold: 8    # 触发新增母体的玩家总数阈值
+      only-in-demon-hunter-phase: true  # 是否只在猎魔人阶段新增
+
+# 鬼玩家粒子效果设置
+ghost-particle:
+  enabled: true              # 是否启用鬼玩家粒子效果
+  type: REDSTONE             # 粒子类型：REDSTONE, FLAME, SOUL_FIRE_FLAME, DRAGON_BREATH, PORTAL, DUST_COLOR_TRANSITION, SPELL_MOB, SPELL_WITCH, ENCHANTMENT_TABLE, CRIT_MAGIC, FIREWORKS_SPARK, HEART, NOTE, VILLAGER_ANGRY, VILLAGER_HAPPY, TOTEM_OF_UNDYING, COMPOSTER, SQUID_INK, DRIPPING_OBSIDIAN_TEAR, FALLING_OBSIDIAN_TEAR, LANDING_OBSIDIAN_TEAR
+  count: 5                   # 每次生成粒子数量
+  interval: 15               # 粒子生成间隔（刻，20刻=1秒）
+  mother-color: "255,0,0"    # 母体鬼粒子颜色（RGB格式：红,绿,蓝）
+  normal-color: "0,255,0"    # 普通鬼粒子颜色（RGB格式：红,绿,蓝）
+  size: 1.0                  # 粒子大小
+  show-in-preparation: true  # 准备阶段是否显示粒子
+# ==========================================
+# 地图世界设置（整合版新增）
+# ==========================================
+map:
+  # 地图存档文件夹名（放在服务端根目录，与 world 同级）
+  world: gost_map
+  # 启动时自动挂载该世界
+  auto-load: true
+  # 首次启动自动按出生点圈一个默认区域
+  auto-area: true
+  # 默认区域名字
+  default-area: default
+  # 默认区域半径（方块），出生点向四周各扩这么多
+  region-radius: 100

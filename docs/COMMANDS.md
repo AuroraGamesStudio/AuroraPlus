@@ -95,6 +95,8 @@
 | `/gm` | 切换游戏模式 | `/gm <0|1|2|3|s|c|a|sp> [玩家]` |
 | `/god` | AuroraPlus 辅助指令 | `/god` |
 | `/grindstone` | 便携砂轮 | `/grindstone` |
+| `/gost` | Gost 生化对抗：加入/离开/查看 | `/gost [join|leave|info|help]` |
+| `/gostadmin` | Gost 管理（别名 `/ga`） | `/gostadmin [start|stop|testmode|list|load|save|pos1|pos2|economy|reload|status|dark|divine|particle]` |
 | `/guild` | 公会系统 | `/guild create|invite|accept|leave|info|deposit|kick|list|disband` |
 | `/hat` | AuroraPlus 辅助指令 | `/hat` |
 | `/head` | 获取玩家头颅 | `/head [玩家]` |

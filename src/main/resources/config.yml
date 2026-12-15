@@ -256,6 +256,7 @@ features:
   worlds: true        # 多世界管理（/world）
   whitelist: true     # 白名单界面（/wl）
   auto-restart: true  # 自动重启（/autorestart）
+  gost: true          # Gost 生化对抗小游戏（内置模块）
   minigames: true     # 内置 50 张小游戏（/mg）
 
 # ==========================================================

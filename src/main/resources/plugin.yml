@@ -12,6 +12,15 @@ softdepend:
 folia-supported: false
 
 commands:
+  gost:
+    description: Gost 生化对抗 - 加入/离开游戏
+    usage: /<command> [join|leave|info|help]
+    permission: gost.use
+  gostadmin:
+    description: Gost 管理 - 开始/停止/区域/道具/经济
+    usage: /<command> [start|stop|testmode|giveitem|pos1|pos2|save|list|load|delete|info|tool|clear|reload|status|dark|heartbeat|economy|divine|particle|help]
+    permission: gost.admin
+    aliases: [ga]
   mailgive:
     description: 把手上物品寄给玩家（或 all 全服）
     usage: /mailgive <玩家|all> [数量]
@@ -1135,6 +1144,21 @@ commands:
     description: 保存/载入快捷栏
     usage: /hotbar save|load|list|delete [名字]
 permissions:
+  gost.use:
+    description: Gost 基础命令
+    default: true
+  gost.player:
+    description: Gost 玩家命令
+    default: true
+  gost.join:
+    description: 加入 Gost 队列
+    default: true
+  gost.leave:
+    description: 离开 Gost 游戏
+    default: true
+  gost.admin:
+    description: Gost 管理员
+    default: op
   auroraplus.ops.ban:
     default: op
   auroraplus.ops.jail:

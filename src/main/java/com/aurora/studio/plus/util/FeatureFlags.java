@@ -155,6 +155,10 @@ public final class FeatureFlags {
         return on("auto-restart");
     }
 
+    public boolean gost() {
+        return on("gost");
+    }
+
     public boolean itemTools() {
         return on("item-tools");
     }
