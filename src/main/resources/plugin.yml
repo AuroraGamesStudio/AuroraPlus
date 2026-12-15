@@ -12,6 +12,10 @@ softdepend:
 folia-supported: false
 
 commands:
+  doorlock:
+    description: 门锁（木门/活板门/栅栏门，密码/指纹/钥匙三种解锁）
+    usage: /doorlock
+    aliases: [dl]
   warp:
     description: AuroraPlus 传送点
     usage: /warp

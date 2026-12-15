@@ -80,6 +80,7 @@ public final class AuroraPlusPlugin extends JavaPlugin {
     private com.aurora.studio.plus.shop.ShopGui shopGui;
     private com.aurora.studio.plus.feature.Auth auth;
     private com.aurora.studio.plus.feature.ChestLock chestLock;
+    private com.aurora.studio.plus.feature.DoorLock doorLock;
     private com.aurora.studio.plus.menu.PlayerPanel playerPanel;
     private com.aurora.studio.plus.feature.WorldAdmin worldAdmin;
     private com.aurora.studio.plus.feature.WhitelistGui whitelistGui;
@@ -326,6 +327,13 @@ public final class AuroraPlusPlugin extends JavaPlugin {
             }
         } else {
             hint("lock", "lock", "unlock", "locklist");
+        }
+        if (this.features.lock()) {
+            this.doorLock = new com.aurora.studio.plus.feature.DoorLock(this);
+            getServer().getPluginManager().registerEvents(this.doorLock, this);
+            bind("doorlock", this.doorLock);
+        } else {
+            hint("doorlock", "doorlock");
         }
         if (this.features.playerPanel()) {
             this.playerPanel = new com.aurora.studio.plus.menu.PlayerPanel(this);
