@@ -12,6 +12,14 @@ softdepend:
 folia-supported: false
 
 commands:
+  mailgive:
+    description: 把手上物品寄给玩家（或 all 全服）
+    usage: /mailgive <玩家|all> [数量]
+    permission: auroraplus.mail.admin
+  mailnewbie:
+    description: 管理新手礼包（add/list/clear）
+    usage: /mailnewbie [add|clear]
+    permission: auroraplus.mail.admin
   doorlock:
     description: 门锁（木门/活板门/栅栏门，密码/指纹/钥匙三种解锁）
     usage: /doorlock

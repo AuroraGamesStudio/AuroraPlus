@@ -81,6 +81,7 @@ public final class AuroraPlusPlugin extends JavaPlugin {
     private com.aurora.studio.plus.feature.Auth auth;
     private com.aurora.studio.plus.feature.ChestLock chestLock;
     private com.aurora.studio.plus.feature.DoorLock doorLock;
+    private com.aurora.studio.plus.feature.MailAdmin mailAdmin;
     private com.aurora.studio.plus.menu.PlayerPanel playerPanel;
     private com.aurora.studio.plus.feature.WorldAdmin worldAdmin;
     private com.aurora.studio.plus.feature.WhitelistGui whitelistGui;
@@ -334,6 +335,15 @@ public final class AuroraPlusPlugin extends JavaPlugin {
             bind("doorlock", this.doorLock);
         } else {
             hint("doorlock", "doorlock");
+        }
+        if (this.features.mailbox()) {
+            this.mailAdmin = new com.aurora.studio.plus.feature.MailAdmin(this);
+            getServer().getPluginManager().registerEvents(this.mailAdmin, this);
+            for (String mailCmd : new String[]{"mailgive", "mailnewbie"}) {
+                bind(mailCmd, this.mailAdmin);
+            }
+        } else {
+            hint("mailgive", "mailgive", "mailnewbie");
         }
         if (this.features.playerPanel()) {
             this.playerPanel = new com.aurora.studio.plus.menu.PlayerPanel(this);
