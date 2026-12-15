@@ -55,7 +55,7 @@ Coordinates HUD, potion HUD, durability warnings, auto-respawn, death point retu
 
 ## Installation
 
-1. Drop `AuroraPlus-1.9.0.jar` into `plugins/`.
+1. Drop the `AuroraPlus` jar into `plugins/`.
 2. Restart the server — **Paper or a Paper fork, 1.16.5 – 26.3**.
 3. Run `/menu` in game.
 
@@ -129,6 +129,20 @@ AuroraPlus makes **one** kind of outbound request, and only when you leave it en
 - **No telemetry, no analytics, no update pings, no player/server data of any kind is transmitted.** Database, backups, logs and player records stay on your machine.
 
 The distributed jar is **not obfuscated** — class, method and field names are fully readable, so you can audit exactly what it does before running it.
+
+## Bundled third-party libraries
+
+AuroraPlus bundles three JDBC drivers so a bare server needs no database plugin. They are the unmodified upstream Maven artifacts, unpacked into the jar:
+
+| Library | Version | License | Upstream |
+|---|---|---|---|
+| SQLite JDBC (`org.xerial:sqlite-jdbc`) | 3.45.x | Apache-2.0 | https://github.com/xerial/sqlite-jdbc |
+| H2 Database Engine (`com.h2database:h2`) | 2.x | MPL-2.0 or EPL-1.0 | https://github.com/h2database/h2database |
+| MySQL Connector/J (`com.mysql:mysql-connector-j`) | 8.x | GPL-2.0 with Universal FOSS Exception | https://github.com/mysql/mysql-connector-j |
+
+No code in these packages was modified. Their native libraries (`.so` / `.dll` / `.dylib`) are included as shipped upstream — that is why the jar is ~23 MB instead of ~5 MB. If your host prefers to supply its own drivers, set `database.type` to match an already-present driver and the bundled ones are simply unused.
+
+Everything else in the jar is original AuroraPlus code, published under GPL-3.0 at https://github.com/AuroraGamesStudio/AuroraPlus.
 
 ## License
 
