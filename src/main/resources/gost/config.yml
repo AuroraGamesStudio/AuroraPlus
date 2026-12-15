@@ -187,6 +187,10 @@ map:
   world: gost_map
   # 启动时自动挂载该世界
   auto-load: true
+  # 优先使用小游戏地图库（maps.json 里 type=GOST 的地图），和另外 19 种小游戏同一个来源
+  use-library: true
+  # 地图库没有 Gost 地图时，把 jar 内置的兜底地图解压到服务端根目录
+  auto-extract: true
   # 首次启动自动按出生点圈一个默认区域
   auto-area: true
   # 默认区域名字

@@ -350,6 +350,7 @@ public final class ArenaBuilder {
             case BEDWARS -> Material.RED_CONCRETE;
             case LUCKY_PILLARS -> Material.YELLOW_CONCRETE;
             case WATER_CUBE -> Material.LIGHT_BLUE_CONCRETE;
+            case GOST -> Material.COBBLESTONE;
         };
     }
 
@@ -364,6 +365,7 @@ public final class ArenaBuilder {
             case HIDE_SEEK -> 14;
             case DUEL -> 7;
             case BEDWARS -> 9;
+            case GOST -> 12;
             default -> 0;
         };
     }

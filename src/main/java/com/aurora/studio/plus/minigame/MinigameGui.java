@@ -109,6 +109,7 @@ public final class MinigameGui implements Listener {
             case BEDWARS -> List.of("保护自己队的床，去拆敌队的床", "床还在就能无限复活，床没了死一次就出局");
             case LUCKY_PILLARS -> List.of("站在海绵柱子上，别掉下去", "每 8 秒天降一个随机道具");
             case WATER_CUBE -> List.of("从 45 格高台跳进中间的水池", "跳偏了直接淘汰，进水加 1 分");
+            case GOST -> List.of("开局随机一名母体鬼，碰到人类就感染", "人类活到时间结束，按存活时间与感染数分奖金", "入场费进奖池，鬼胜利独吞 100%");
         };
         List<String> lines = new ArrayList<>();
         lines.add(Ui.SEP);

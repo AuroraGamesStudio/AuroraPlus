@@ -21,9 +21,14 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.Enumeration;
 import java.util.logging.Logger;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Gost 极限生存对抗小游戏 —— 内置模块。
@@ -168,6 +173,278 @@ public class Gost {
     }
     
     /**
+     * 从 AuroraPlus 的小游戏地图库里找 type=GOST 的地图，复制成 Gost 的游戏世界。
+     *
+     * <p>地图库路径：plugins/AuroraPlus/minigames/worlds/mg_&lt;id&gt;/，由 MapPack 从
+     * maps.json 下载解压。这样 Gost 的地图和其他 19 种小游戏走同一套分发：腐竹更新地图库就能换图，
+     * 不需要重新下载插件。</p>
+     *
+     * @return 是否成功准备好世界目录
+     */
+    private boolean installLibraryMap(String worldName) {
+        if (!getConfig().getBoolean("map.use-library", true)) {
+            return false;
+        }
+        File worldsDir = new File(core.getDataFolder(), "minigames/worlds");
+        if (!worldsDir.isDirectory()) {
+            return false;
+        }
+        File[] folders = worldsDir.listFiles();
+        if (folders == null) {
+            return false;
+        }
+        File target = new File(Bukkit.getWorldContainer(), worldName);
+        for (File folder : folders) {
+            if (!folder.isDirectory()) {
+                continue;
+            }
+            String arenaType = readArenaType(folder);
+            if (!"GOST".equalsIgnoreCase(arenaType)) {
+                continue;
+            }
+            // 用来源地图的时间戳做标记，地图库更新过才重新复制
+            File stamp = new File(target, ".gost-source");
+            String latest = String.valueOf(new File(folder, "arena.yml").lastModified());
+            if (new File(target, "region").isDirectory() && stamp.isFile()) {
+                try {
+                    if (latest.equals(Files.readString(stamp.toPath()).trim())) {
+                        return true;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            try {
+                deleteTree(target);
+                copyTree(folder, target);
+                new File(target, "session.lock").delete();
+                new File(target, "uid.dat").delete();
+                Files.writeString(new File(target, ".gost-source").toPath(), latest);
+                getLogger().info("已从小地图库安装 Gost 地图: " + folder.getName() + " → " + worldName);
+                return true;
+            } catch (Throwable t) {
+                getLogger().warning("安装地图库地图失败: " + t.getMessage());
+                return false;
+            }
+        }
+        return false;
+    }
+    
+    /** 只读 arena.yml 的 type 字段，避免依赖 minigame 包的 Arena 类（那个类会校验地形标签） */
+    private String readArenaType(File folder) {
+        File file = new File(folder, "arena.yml");
+        if (!file.isFile()) {
+            return null;
+        }
+        try {
+            return org.bukkit.configuration.file.YamlConfiguration
+                    .loadConfiguration(file).getString("type", "");
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+    
+    private void copyTree(File from, File to) throws java.io.IOException {
+        if (from.isDirectory()) {
+            if (!to.exists() && !to.mkdirs()) {
+                throw new java.io.IOException("无法创建目录 " + to);
+            }
+            File[] children = from.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    copyTree(child, new File(to, child.getName()));
+                }
+            }
+        } else {
+            File parent = to.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+            Files.copy(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+    
+    private void deleteTree(File file) {
+        if (file == null || !file.exists()) {
+            return;
+        }
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    deleteTree(child);
+                }
+            }
+        }
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
+    }
+    
+    /** 采样区域中心与四角，取最高的地表，避免地图中心正好是水池/悬崖导致区域高度算错 */
+    private int surfaceY(World world, int cx, int cz, int radius) {
+        int[] xs = {cx, cx - radius / 2, cx + radius / 2, cx - radius / 2, cx + radius / 2};
+        int[] zs = {cz, cz - radius / 2, cz - radius / 2, cz + radius / 2, cz + radius / 2};
+        int best = Integer.MIN_VALUE;
+        for (int i = 0; i < xs.length; i++) {
+            try {
+                world.getChunkAt(xs[i] >> 4, zs[i] >> 4).load(true);
+                int y = world.getHighestBlockYAt(xs[i], zs[i]);
+                if (y > best) {
+                    best = y;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (best == Integer.MIN_VALUE) {
+            best = Math.max(Compat.minHeight(world) + 64, 64);
+        }
+        return best;
+    }
+    
+    /** jar 里内置的地图包路径 */
+    private static final String BUNDLED_MAP = "map/gost_map.zip";
+    
+    /**
+     * 把 jar 内置的 Gost 地图世界解压到服务端根目录。
+     *
+     * <p>地图以 zip 形式塞在 jar 的 gost/map/gost_map.zip 里（约 3MB，解压后 18MB），
+     * 腐竹不需要额外下载或手动放世界文件夹，开箱即用。只在目标目录不存在时执行一次。</p>
+     *
+     * @return 是否成功释放出可用的世界目录
+     */
+    private boolean extractBundledMap(String worldName) {
+        if (!getConfig().getBoolean("map.auto-extract", true)) {
+            getLogger().info("map.auto-extract 已关闭，跳过内置地图释放。");
+            return false;
+        }
+        File jar = null;
+        try {
+            jar = new File(core.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
+        } catch (Throwable t) {
+            getLogger().warning("无法定位插件 jar 路径: " + t.getMessage());
+            return false;
+        }
+        if (!jar.isFile()) {
+            getLogger().warning("插件不是以 jar 形式运行（可能是开发环境），跳过内置地图释放。");
+            return false;
+        }
+        File target = new File(Bukkit.getWorldContainer(), worldName);
+        long start = System.currentTimeMillis();
+        int files = 0;
+        try (ZipFile zip = new ZipFile(jar)) {
+            ZipEntry entry = zip.getEntry("gost/" + BUNDLED_MAP);
+            if (entry == null) {
+                getLogger().warning("jar 内未找到内置地图包 gost/" + BUNDLED_MAP + "。");
+                return false;
+            }
+            File tempZip = new File(getDataFolder(), "gost_map.zip");
+            try (InputStream in = zip.getInputStream(entry);
+                 OutputStream out = new FileOutputStream(tempZip)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                }
+            }
+            getLogger().info("正在释放内置地图（首次启动需要几秒）...");
+            if (!target.isDirectory() && !target.mkdirs()) {
+                getLogger().warning("无法创建世界目录: " + target.getAbsolutePath());
+                return false;
+            }
+            try (ZipFile mapZip = new ZipFile(tempZip)) {
+                Enumeration<? extends ZipEntry> entries = mapZip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry e = entries.nextElement();
+                    String name = e.getName();
+                    // 防路径穿越
+                    if (name.contains("..") || name.startsWith("/")) {
+                        continue;
+                    }
+                    // 地图库格式：zip 根就是世界内容；旧内置格式：外面包一层 gost_map/
+                    String rel = name.startsWith(worldName + "/")
+                            ? name.substring(worldName.length() + 1)
+                            : name;
+                    if (rel.isEmpty()) {
+                        continue;
+                    }
+                    File outFile = new File(target, rel);
+                    if (e.isDirectory()) {
+                        outFile.mkdirs();
+                        continue;
+                    }
+                    File parent = outFile.getParentFile();
+                    if (parent != null && !parent.exists()) {
+                        parent.mkdirs();
+                    }
+                    try (InputStream in = mapZip.getInputStream(e);
+                         OutputStream out = new FileOutputStream(outFile)) {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                        }
+                    }
+                    files++;
+                }
+            }
+            if (!target.isDirectory()) {
+                getLogger().warning("解压后仍未找到世界目录: " + target.getAbsolutePath());
+                return false;
+            }
+            if (!usesDimensionLayout()) {
+                flattenOverworld(target);
+            }
+            tempZip.delete();
+            getLogger().info("内置地图已释放：" + files + " 个文件，耗时 "
+                    + (System.currentTimeMillis() - start) + " ms → " + target.getAbsolutePath());
+            return true;
+        } catch (Throwable t) {
+            getLogger().warning("释放内置地图失败: " + t.getMessage());
+            return false;
+        }
+    }
+    
+    /** Paper 1.21.2 起世界存档改用 dimensions/minecraft/<维度>/ 布局 */
+    private boolean usesDimensionLayout() {
+        try {
+            String ver = Bukkit.getBukkitVersion().split("-")[0];
+            String[] p = ver.split("\\.");
+            int minor = Integer.parseInt(p[1]);
+            int patch = p.length > 2 ? Integer.parseInt(p[2]) : 0;
+            return minor > 21 || (minor == 21 && patch >= 2);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+    
+    /** 老版本兼容：把 dimensions/minecraft/overworld 下的内容复制到世界根目录 */
+    private void flattenOverworld(File worldDir) {
+        File src = new File(worldDir, "dimensions/minecraft/overworld");
+        if (!src.isDirectory()) {
+            return;
+        }
+        for (String sub : new String[]{"region", "entities", "poi", "data"}) {
+            File from = new File(src, sub);
+            if (!from.isDirectory()) {
+                continue;
+            }
+            File to = new File(worldDir, sub);
+            to.mkdirs();
+            File[] children = from.listFiles();
+            if (children == null) {
+                continue;
+            }
+            for (File child : children) {
+                try {
+                    Files.copy(child.toPath(), new File(to, child.getName()).toPath(),
+                            StandardCopyOption.REPLACE_EXISTING);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        getLogger().info("已把主世界数据展开到世界根目录（兼容 1.21.2 之前的存档布局）。");
+    }
+    
+    /**
      * 地图世界自动挂载：把 Gost 地图存档（含 dimensions/ 的子目录结构）当作独立世界加载。
      * 腐竹只需把地图文件夹放进服务端根目录，config.yml 的 map.world 填文件夹名即可。
      */
@@ -184,10 +461,17 @@ public class Gost {
         if (!getConfig().getBoolean("map.auto-load", true)) {
             return;
         }
+        // 第一优先：地图库（minigames/maps.json 里 type=GOST 的地图），和另外 19 种小游戏同一个来源
+        if (installLibraryMap(worldName)) {
+            getLogger().info("使用地图库中的 Gost 地图: " + worldName);
+        }
         File dir = new File(Bukkit.getWorldContainer(), worldName);
         if (!dir.isDirectory()) {
-            getLogger().warning("地图世界目录不存在: " + dir.getAbsolutePath() + "，跳过自动挂载（可用 /gostadmin 手动圈区域）。");
-            return;
+            // jar 内自带地图包，首次启动自动铺到服务端根目录
+            if (!extractBundledMap(worldName)) {
+                getLogger().warning("地图世界目录不存在: " + dir.getAbsolutePath() + "，且内置地图包释放失败，跳过自动挂载。");
+                return;
+            }
         }
         try {
             World world = new WorldCreator(worldName)
@@ -228,10 +512,16 @@ public class Gost {
         }
         Location spawn = world.getSpawnLocation();
         int radius = Math.max(16, getConfig().getInt("map.region-radius", 100));
-        int minY = Math.max(Compat.minHeight(world), -64);
-        int maxY = Math.min(Compat.maxHeight(world) - 1, spawn.getBlockY() + 32);
-        Location pos1 = new Location(world, spawn.getX() - radius, minY, spawn.getZ() - radius);
-        Location pos2 = new Location(world, spawn.getX() + radius, maxY, spawn.getZ() + radius);
+        int centerX = spawn.getBlockX();
+        int centerZ = spawn.getBlockZ();
+        // 地图是别人建好的存档，world.getSpawnLocation() 可能落在虚空（尤其是没有 level.dat 的地图包），
+        // 所以自己按地表演算中心高度，别信 spawn 的 Y。
+        int ground = surfaceY(world, centerX, centerZ, radius);
+        int floor = Math.max(Compat.minHeight(world), ground - 40);
+        int ceiling = Math.min(Compat.maxHeight(world) - 1, ground + 32);
+        world.setSpawnLocation(centerX, ground + 1, centerZ);
+        Location pos1 = new Location(world, centerX - radius, floor, centerZ - radius);
+        Location pos2 = new Location(world, centerX + radius, ceiling, centerZ + radius);
         if (areaManager.saveArea(areaName, pos1, pos2)) {
             getLogger().info("已自动创建默认区域 " + areaName + "（" + (radius * 2) + "×" + (radius * 2)
                     + "，中心 " + spawn.getBlockX() + ", " + spawn.getBlockY() + ", " + spawn.getBlockZ() + "）");

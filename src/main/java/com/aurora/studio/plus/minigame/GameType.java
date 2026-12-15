@@ -23,7 +23,8 @@ public enum GameType {
     PILLARS("生存柱", "脚下的柱子会消失，最后站着的人赢", Material.SANDSTONE, 2, 16),
     BEDWARS("起床战争", "拆掉敌队的床，再把他们全部淘汰", Material.RED_BED, 2, 8),
     LUCKY_PILLARS("幸运支柱", "站在柱子上，每 8 秒天降一个随机道具", Material.SPONGE, 2, 16),
-    WATER_CUBE("心跳水立方", "从高台跳进水池，偏了就直接淘汰", Material.WATER_BUCKET, 1, 16);
+    WATER_CUBE("心跳水立方", "从高台跳进水池，偏了就直接淘汰", Material.WATER_BUCKET, 1, 16),
+    GOST("Gost 生化", "鬼抓人 / CF 生化：母体鬼感染人类，人类活到最后", Material.ROTTEN_FLESH, 2, 16);
 
     private final String display;
     private final String description;
