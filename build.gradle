@@ -27,7 +27,11 @@ dependencies {
 }
 
 java {
+    // 编译器用 21，但字节码输出 Java 16（class 60）：
+    // Paper 1.16.5 的 ASM 读不了 class 65，class 60 才能一路兼容到 1.16.5
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    sourceCompatibility = JavaVersion.VERSION_16
+    targetCompatibility = JavaVersion.VERSION_16
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -13,7 +13,7 @@ VERSION="1.9.0"
 rm -rf "$OUT" && mkdir -p "$OUT" build
 find src/main/java -name '*.java' > build/sources.txt
 echo "编译 $(wc -l < build/sources.txt) 个源文件…"
-"$JAVAC" -encoding UTF-8 --release 21 -nowarn -cp "$LIBS/*" -d "$OUT" @build/sources.txt
+"$JAVAC" -encoding UTF-8 -source 16 -target 16 -nowarn -cp "$LIBS/*" -d "$OUT" @build/sources.txt
 cp -r src/main/resources/. "$OUT"/
 printf 'Manifest-Version: 1.0\nImplementation-Title: AuroraPlus\nImplementation-Version: %s\n' "$VERSION" > build/MANIFEST.MF
 "$JAR" cfm "build/AuroraPlus-$VERSION.jar" build/MANIFEST.MF -C "$OUT" .

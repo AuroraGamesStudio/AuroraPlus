@@ -1441,10 +1441,10 @@ public final class MinigameManager implements Listener {
 
     @EventHandler
     public void onProjectile(ProjectileHitEvent event) {
-        if (!(event.getEntity().getShooter() instanceof Player shooter)
-                || !(event.getEntity() instanceof org.bukkit.entity.Projectile projectile)) {
+        if (!(event.getEntity().getShooter() instanceof Player shooter)) {
             return;
         }
+        org.bukkit.entity.Projectile projectile = event.getEntity();
         Session session = sessionOf(shooter);
         if (session == null || session.phase != Phase.RUNNING) {
             return;
