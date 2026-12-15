@@ -62,7 +62,8 @@ public final class GuildGui implements Listener {
             Inventory inventory = Ui.chest(holder, 27, "&8公会 &7- &c尚未加入");
             Ui.frame(inventory);
             inventory.setItem(13, Ui.button(Material.WRITABLE_BOOK, "&a&l创建公会",
-                    "&7输入：&f/guild create <名字>"));
+                    "&7点击后输入公会名字"));
+            inventory.setItem(26, Ui.button(Material.BARRIER, "&c&l关闭"));
             com.aurora.studio.plus.util.Ui.nav(inventory);
         player.openInventory(inventory);
             return;
@@ -145,14 +146,16 @@ public final class GuildGui implements Listener {
         switch (holder.view()) {
             case "MAIN" -> {
                 switch (event.getRawSlot()) {
-                    case 45 -> {
-                        player.closeInventory();
-                        player.sendMessage("§7请输入：§f/guild invite <玩家>");
-                    }
-                    case 46 -> {
-                        player.closeInventory();
-                        player.sendMessage("§7请输入：§f/guild deposit <金额>");
-                    }
+                    case 45 -> plugin.prompts().ask(player, "&7输入要邀请的玩家名字：", input -> {
+                        player.performCommand("guild invite " + input.trim());
+                        open(player);
+                    });
+                    case 46 -> plugin.prompts().askAmount(player, "&7输入要存入公会金库的金额：", amount -> {
+                        if (amount != null && amount > 0) {
+                            player.performCommand("guild deposit " + amount);
+                        }
+                        open(player);
+                    });
                     case 49 -> {
                         player.closeInventory();
                         player.performCommand("guild leave");
@@ -168,8 +171,17 @@ public final class GuildGui implements Listener {
                 }
             }
             case "NONE" -> {
-                player.closeInventory();
-                player.sendMessage("§7创建公会：§f/guild create <名字>");
+                if (event.getRawSlot() == 26) {
+                    player.closeInventory();
+                    return;
+                }
+                plugin.prompts().ask(player, "&7输入公会名字（最长 16 字）：", input -> {
+                    String name = input.trim();
+                    if (!name.isEmpty()) {
+                        player.performCommand("guild create " + name);
+                    }
+                    open(player);
+                });
             }
             default -> {
             }

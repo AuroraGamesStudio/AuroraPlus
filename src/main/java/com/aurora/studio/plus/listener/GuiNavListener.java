@@ -73,14 +73,20 @@ public final class GuiNavListener implements Listener {
         if (hasHub) {
             return;
         }
-        for (int slot : NAV_SLOTS) {
-            if (slot >= inventory.getSize()) {
+        // 只在底部操作栏补按钮，避免塞到左上角边框导致玩家看不到
+        int size = inventory.getSize();
+        int lastRow = size >= 9 ? size - 9 : 0;
+        for (int offset = 0; offset < 9; offset++) {
+            int slot = lastRow + offset;
+            if (slot < 0 || slot >= size) {
                 continue;
             }
             ItemStack current = inventory.getItem(slot);
-            if (current == null || current.getType() == Material.AIR) {
-                player.getOpenInventory().getTopInventory()
-                        .setItem(slot, Ui.button(Material.CHEST, "&b&l返回主菜单", "回到 /menu 功能总览"));
+            if (current == null || current.getType() == Material.AIR
+                    || current.getType() == Material.BLACK_STAINED_GLASS_PANE
+                    || current.getType() == Material.GRAY_STAINED_GLASS_PANE
+                    || current.getType() == Material.LIGHT_GRAY_STAINED_GLASS_PANE) {
+                inventory.setItem(slot, Ui.button(Material.CHEST, "&b&l返回主菜单", "回到 /menu 功能总览"));
                 return;
             }
         }

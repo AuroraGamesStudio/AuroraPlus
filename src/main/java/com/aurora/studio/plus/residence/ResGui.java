@@ -5,6 +5,7 @@ import com.aurora.studio.plus.gui.MenuHolder;
 import com.aurora.studio.plus.util.Msg;
 import com.aurora.studio.plus.util.Ui;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -68,6 +69,7 @@ public final class ResGui implements Listener {
                 "  &f&l▶ &6拥有: &f" + zones.size() + " 块",
                 "  &f&l▶ &6已用: &f" + res.usedArea(player.getUniqueId()) + " &7/ " + res.limit(player) + " 格",
                 Ui.SEP)));
+        inventory.setItem(45, Ui.button(Material.EMERALD, "&a&l创建领地", "点击后输入领地名字", "没选地会提示先用木锄圈地"));
         inventory.setItem(48, Ui.button(Material.WOODEN_HOE, "&a&l拿木锄圈地", "左键一个角、右键另一个角"));
         inventory.setItem(49, Ui.button(Material.ARROW, "&7&l返回主菜单", "回到功能总览"));
         inventory.setItem(53, Ui.button(Material.BARRIER, "&c&l关闭"));
@@ -323,6 +325,20 @@ public final class ResGui implements Listener {
     }
 
     private void handleList(Player player, int slot) {
+        if (slot == 45) {
+            Location[] selection = res.selection(player);
+            if (selection == null || selection.length < 2 || selection[0] == null || selection[1] == null) {
+                player.closeInventory();
+                msg.send(player, "&c还没有选区：先用 &f/res select &c或点下面的木锄选两个角。");
+                return;
+            }
+            plugin.prompts().ask(player, "&7输入领地名字（2~20 位字母/数字/下划线）：", input -> {
+                if (res.create(player, input.trim()) != null) {
+                    openList(player);
+                }
+            });
+            return;
+        }
         if (slot == 48) {
             player.closeInventory();
             res.giveWand(player);
@@ -366,12 +382,18 @@ public final class ResGui implements Listener {
             case 22 -> openFlags(player, name, 0);
             case 23 -> openPerms(player, name);
             case 24 -> {
-                player.closeInventory();
-                msg.send(player, "&7先用木锄圈一块小地，然后 &f/res subzone create " + name + " <子区域名>");
+                plugin.prompts().ask(player, "&7先在木锄圈好的小地上输入子区域名字（2~20 位）：", input -> {
+                    if (res.create(player, input.trim(), name) != null) {
+                        openManage(player, name);
+                    }
+                });
             }
             case 25 -> {
-                player.closeInventory();
-                msg.send(player, "&7在聊天里输入 &f/res sale " + name + " <价格> &7挂牌，价格填 0 取消。");
+                plugin.prompts().askAmount(player, "&7输入挂牌价格（0 = 取消挂牌）：", amount -> {
+                    double price = amount == null ? 0.0D : amount;
+                    res.setSale(player, name, price);
+                    openManage(player, name);
+                });
             }
             case 30 -> openList(player);
             case 31 -> {

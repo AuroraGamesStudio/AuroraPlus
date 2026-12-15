@@ -102,25 +102,27 @@ public final class Ui {
         if (has) {
             return;
         }
-        for (int pass = 0; pass < 2; pass++) {
-            for (int index = 0; index < size; index++) {
-                int slot = pass == 0 ? (index < NAV_SLOTS.length ? NAV_SLOTS[index] : -1) : index;
-                if (slot < 0 || slot >= size) {
-                    continue;
-                }
-                ItemStack current = inventory.getItem(slot);
-                boolean empty = current == null || current.getType() == Material.AIR;
-                boolean pane = current != null && (current.getType() == Material.BLACK_STAINED_GLASS_PANE
-                        || current.getType() == Material.GRAY_STAINED_GLASS_PANE
-                        || current.getType() == Material.LIGHT_GRAY_STAINED_GLASS_PANE);
-                if (empty || pane) {
-                    inventory.setItem(slot, button(Material.CHEST, "&b&l返回主菜单", "回到 /menu 功能总览"));
-                    return;
-                }
-                if (pass == 0 && index >= NAV_SLOTS.length - 1) {
-                    break;
-                }
+        // 只在底部操作栏找位置，绝不占用左上角边框，否则玩家根本看不到
+        int lastRow = size >= 9 ? size - 9 : 0;
+        for (int offset = 0; offset < 9; offset++) {
+            int slot = lastRow + offset;
+            if (slot < 0 || slot >= size) {
+                continue;
             }
+            ItemStack current = inventory.getItem(slot);
+            boolean empty = current == null || current.getType() == Material.AIR;
+            boolean pane = current != null && (current.getType() == Material.BLACK_STAINED_GLASS_PANE
+                    || current.getType() == Material.GRAY_STAINED_GLASS_PANE
+                    || current.getType() == Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+            if (empty || pane) {
+                inventory.setItem(slot, button(Material.CHEST, "&b&l返回主菜单", "回到 /menu 功能总览"));
+                return;
+            }
+        }
+        // 底部整行都占满时，强制覆盖正中间那个，保证每个界面都能回主菜单
+        int fallback = lastRow + 4;
+        if (fallback >= 0 && fallback < size) {
+            inventory.setItem(fallback, button(Material.CHEST, "&b&l返回主菜单", "回到 /menu 功能总览"));
         }
     }
 
