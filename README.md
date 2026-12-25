@@ -41,13 +41,39 @@
 | 社交 | 好友、组队、私聊、邮件、公会、结婚、举报 |
 | Gost 生化 | 鬼抓人 / 猫抓老鼠 / CF 生化模式整合：入场费进奖池、按存活时间与感染人数分奖金、地图世界自动挂载 |
 | 小游戏 | **20 种**玩法 × 57 张地图：起床战争、幸运支柱、心跳水立方、雪块坠落、跑酷、占点之王、躲猫猫、Gost 生化… |
-| 管理 | 处罚、封禁、监狱、玩家档案（`/history`）、世界管理、白名单、自动重启、定时备份 |
+| 管理 | 处罚、封禁、监狱、玩家档案（`/history`）、玩家管理面板（`/players`，可直接拿取/放入对方背包与末影箱）、世界管理、白名单、自动重启、定时备份 |
 | 工具 | 铁块电梯、建筑复制（`/buildcopy`）、镜像、蓝图、HUD、便签、配方查询、随机传送等数十项 |
+| 网页后台 | **内置 HTTP 服务 + 单页管理面板（中 / EN 双语）**：服务器概览、在线玩家管理（踢人 / 封禁 / 禁言 / 警告 / 治疗 / 改模式）、经济与余额、**网页商城**（用玩家游戏币购物，物品发到游戏邮箱）、市场行情、股市、控制台、功能开关与全服公告 |
+| 网页充值 | 可选对接 **WebShopX-Payments**：支付宝 / 微信 / PayPal / MercadoPago 二维码或支付链接，到账后自动加币并写流水 |
 
 - 完整命令表：[`docs/COMMANDS.md`](docs/COMMANDS.md)（328 条）
 - 版本变更记录：[`CHANGELOG.md`](CHANGELOG.md)
 - 配置说明：[`docs/CONFIG.md`](docs/CONFIG.md)（`config.yml` 全文带注释）
 - 早期功能清单（1.6.x 时期）：[`docs/FEATURES-1.6.md`](docs/FEATURES-1.6.md)
+
+## 网页后台
+
+插件内置一个轻量 HTTP 服务（JDK 自带 `HttpServer`，无需额外依赖），启动后即可在浏览器打开管理面板：
+
+```text
+http://<服务器IP>:8765/
+登录密码：config.yml → web.password（首次启动自动生成随机密码，游戏内 /web status 查看，/web password 重置）
+```
+
+- **多语言**：面板右上角「中 / EN」一键切换（中文 / English，设置自动记忆在浏览器）
+- **页面**：概览、在线玩家（管理操作）、经济与余额、网页商城、市场行情、股市、网页充值、控制台（命令回显）、设置（功能开关 / 全服公告）
+- **网页商城**：用玩家自己的游戏币买入系统商店商品，扣款后在数据库邮箱里生成邮件，玩家进服自动领取或游戏内 `/market mailbox` 领取；离线玩家也可下单
+- **网页充值**：在 `plugins/` 放入 [WebShopX-Payments](https://github.com/Prism-Committee/WebShopX-Payments)（`with-backend` 版）并在其配置里填好支付渠道即可自动启用；未安装时网页商城与管理面板照常工作
+
+相关命令与权限：
+
+| 命令 | 说明 | 权限 |
+| --- | --- | --- |
+| `/web status` | 查看网页后台地址、密码、支付对接状态 | `auroraplus.web.admin`（默认 OP） |
+| `/web password` | 重置登录密码 | 同上 |
+| `/web reload` | 重载网页后台配置（含重新检测 WebShopX-Payments） | 同上 |
+
+`config.yml` 的 `web:` 段：`enabled` / `host` / `port`(8765) / `password` / `session-hours`(12) / `shop` / `recharge.enabled` / `recharge.coins-per-yuan`(100 金币 = 1 元) / `recharge.currency`(CNY) / `recharge.min-yuan` / `recharge.max-yuan`。
 
 ## 构建
 
@@ -78,6 +104,7 @@ JDK=/path/to/jdk-21 ./scripts/build.sh
 | Vault | 否 | 有则把内置经济暴露给 Vault，没有照常运行 |
 | PlaceholderAPI | 否 | 提供 `%auroraplus_*%` 变量 |
 | PlayerPoints | 否 | 点券货币互通 |
+| WebShopX-Payments | 否 | 网页充值的支付渠道（微信 / 支付宝 / PayPal / MercadoPago）；没装时网页商城与管理面板照常工作 |
 
 ## 网络访问
 

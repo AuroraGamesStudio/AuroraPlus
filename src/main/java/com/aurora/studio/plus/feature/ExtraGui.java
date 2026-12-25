@@ -241,8 +241,14 @@ public final class ExtraGui implements Listener {
             return;
         }
         if (slot == 49) {
-            player.closeInventory();
-            msg.send(player, "&7在聊天里输入：&f/sethome <名字>");
+            plugin.prompts().ask(player, "&7输入新家的名字：", input -> {
+                String name = input == null ? "" : input.trim();
+                if (name.isEmpty()) {
+                    plugin.msg().send(player, "&7已取消。");
+                    return;
+                }
+                player.performCommand("sethome " + name);
+            });
             return;
         }
         if (gridIndex < 0) {

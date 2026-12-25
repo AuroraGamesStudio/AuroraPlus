@@ -10,11 +10,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 玩家管理面板：/players 列出在线玩家，点头像进入操作页（踢人、封禁、禁言、警告、
@@ -23,6 +27,8 @@ import java.util.List;
 public final class PlayerPanel implements Listener {
 
     private final AuroraPlusPlugin plugin;
+    /** 点击按钮主动离开编辑界面（关闭 / 返回操作页）时不自动回到操作页 */
+    private final java.util.Set<UUID> skipReopen = ConcurrentHashMap.newKeySet();
 
     public PlayerPanel(AuroraPlusPlugin plugin) {
         this.plugin = plugin;
@@ -83,8 +89,8 @@ public final class PlayerPanel implements Listener {
         inventory.setItem(13, Ui.button(Material.PAPER, "&e&l警告一次", "记录一条警告"));
         inventory.setItem(14, Ui.button(Material.ENDER_PEARL, "&b&l传送到他那", "自己过去"));
         inventory.setItem(15, Ui.button(Material.LEAD, "&b&l把他拉过来", "拉到自己身边"));
-        inventory.setItem(19, Ui.button(Material.CHEST, "&a&l看背包", "只读查看，不能拿东西"));
-        inventory.setItem(20, Ui.button(Material.ENDER_CHEST, "&5&l看末影箱", "只读查看"));
+        inventory.setItem(19, Ui.button(Material.CHEST, "&a&l打开背包", "打开对方真实背包，可以直接拿取/放入"));
+        inventory.setItem(20, Ui.button(Material.ENDER_CHEST, "&5&l打开末影箱", "打开对方真实末影箱，可以直接拿取/放入"));
         inventory.setItem(21, Ui.button(Material.LAVA_BUCKET, "&c&l清空背包", "东西会直接消失"));
         inventory.setItem(22, Ui.button(Material.GOLD_INGOT, "&6&l给 1000 金币", "从服务器国库出"));
         inventory.setItem(23, Ui.button(Material.IRON_BARS, "&7&l关监狱 30 分钟", "需要先 /setjail"));
@@ -96,36 +102,136 @@ public final class PlayerPanel implements Listener {
         admin.openInventory(inventory);
     }
 
+    /**
+     * 打开可编辑的背包 / 末影箱镜像界面：上方 54 格与对方真实背包实时对应，
+     * 管理员可以直接拿取、放入、拖动；每次操作后 1 tick 回写对方真实背包。
+     */
     private void openItems(Player admin, Player target, boolean ender) {
         MenuHolder holder = new MenuHolder("panel", ender ? "ENDER" : "INV");
         holder.target(target.getUniqueId());
         holder.targetName(target.getName());
-        Inventory inventory = Ui.chest(holder, 54, "&8" + (ender ? "末影箱" : "背包") + " &7- &e" + target.getName());
-        Ui.frame(inventory);
+        Inventory inventory = Ui.chest(holder, 54, "&8" + (ender ? "末影箱" : "背包")
+                + " &7- &e" + target.getName() + " &7(可编辑)");
+        ItemStack pane = Ui.filler();
+        for (int i = 0; i < 54; i++) {
+            if (!isItemSlot(ender, i) && i != 49 && i != 53) {
+                inventory.setItem(i, pane);
+            }
+        }
         if (ender) {
-            ItemStack[] contents = target.getEnderChest().getContents();
-            for (int i = 0; i < Math.min(27, contents.length); i++) {
-                inventory.setItem(9 + i, contents[i] == null ? null : contents[i].clone());
+            for (int i = 0; i < 27; i++) {
+                inventory.setItem(9 + i, target.getEnderChest().getItem(i));
             }
         } else {
             ItemStack[] armor = target.getInventory().getArmorContents();
-            for (int i = 0; i < Math.min(4, armor.length); i++) {
-                inventory.setItem(i, armor[i] == null ? null : armor[i].clone());
+            for (int i = 0; i < 4; i++) {
+                inventory.setItem(i, armor[i]);
             }
-            ItemStack offhand = target.getInventory().getItemInOffHand();
-            inventory.setItem(4, offhand == null || offhand.getType() == Material.AIR ? null : offhand.clone());
-            ItemStack[] contents = target.getInventory().getStorageContents();
-            for (int i = 0; i < Math.min(27, contents.length); i++) {
-                inventory.setItem(9 + i, contents[i] == null ? null : contents[i].clone());
+            inventory.setItem(4, target.getInventory().getItemInOffHand());
+            ItemStack[] storage = target.getInventory().getStorageContents();
+            for (int i = 0; i < 27 && i + 9 < storage.length; i++) {
+                inventory.setItem(9 + i, storage[9 + i]);
             }
-            for (int i = 27; i < Math.min(36, contents.length); i++) {
-                inventory.setItem(36 + (i - 27), contents[i] == null ? null : contents[i].clone());
+            for (int i = 0; i < 9 && i < storage.length; i++) {
+                inventory.setItem(36 + i, storage[i]);
             }
         }
-        inventory.setItem(49, Ui.button(Material.ARROW, "&7&l返回操作页", "回到 " + target.getName()));
+        inventory.setItem(49, Ui.button(Material.ARROW, "&7&l返回操作页", "回到 " + target.getName() + " 的操作页"));
         inventory.setItem(53, Ui.button(Material.BARRIER, "&c&l关闭"));
-        com.aurora.studio.plus.util.Ui.nav(inventory);
         admin.openInventory(inventory);
+        plugin.msg().send(admin, "&a正在编辑 &f" + target.getName() + " &a的" + (ender ? "末影箱" : "背包")
+                + "&7（可以直接拿取/放入，关闭界面后回到操作页）");
+    }
+
+    /** 供 /invsee 命令调用：打开可编辑的背包 / 末影箱镜像界面。 */
+    public void openInventory(Player admin, Player target, boolean ender) {
+        openItems(admin, target, ender);
+    }
+
+    /** 镜像界面里允许操作的槽位。 */
+    private static boolean isItemSlot(boolean ender, int slot) {
+        if (ender) {
+            return slot >= 9 && slot <= 35;
+        }
+        return (slot >= 0 && slot <= 4) || (slot >= 9 && slot <= 44);
+    }
+
+    /** 把镜像界面内容回写到对方真实背包 / 末影箱。 */
+    private void syncItems(MenuHolder holder) {
+        Player target = holder.target() == null ? null : Bukkit.getPlayer(holder.target());
+        Inventory top = holder.getInventory();
+        if (target == null || top == null) {
+            return;
+        }
+        if ("ENDER".equals(holder.view())) {
+            for (int i = 0; i < 27; i++) {
+                target.getEnderChest().setItem(i, top.getItem(9 + i));
+            }
+            return;
+        }
+        ItemStack[] armor = new ItemStack[4];
+        for (int i = 0; i < 4; i++) {
+            armor[i] = top.getItem(i);
+        }
+        target.getInventory().setArmorContents(armor);
+        target.getInventory().setItemInOffHand(top.getItem(4));
+        ItemStack[] storage = new ItemStack[36];
+        for (int i = 0; i < 27; i++) {
+            storage[9 + i] = top.getItem(9 + i);
+        }
+        for (int i = 0; i < 9; i++) {
+            storage[i] = top.getItem(36 + i);
+        }
+        target.getInventory().setStorageContents(storage);
+    }
+
+    /** 关闭对方的背包/末影箱后，回写并延迟 1 tick 回到该玩家的操作页（点"关闭"或"返回"时不回）。 */
+    @EventHandler
+    public void onClose(InventoryCloseEvent event) {
+        if (!(event.getInventory().getHolder() instanceof MenuHolder holder)
+                || !"panel".equals(holder.owner())) {
+            return;
+        }
+        if (!"INV".equals(holder.view()) && !"ENDER".equals(holder.view())) {
+            return;
+        }
+        syncItems(holder);
+        if (!(event.getPlayer() instanceof Player admin)) {
+            return;
+        }
+        if (skipReopen.remove(admin.getUniqueId())) {
+            return;
+        }
+        Player target = holder.target() == null ? null : Bukkit.getPlayer(holder.target());
+        if (target == null) {
+            return;
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (admin.isOnline()) {
+                openActions(admin, target, 0);
+            }
+        });
+    }
+
+    @EventHandler
+    public void onDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof MenuHolder holder)
+                || !"panel".equals(holder.owner())) {
+            return;
+        }
+        boolean editable = "INV".equals(holder.view()) || "ENDER".equals(holder.view());
+        if (!editable) {
+            event.setCancelled(true);
+            return;
+        }
+        boolean ender = "ENDER".equals(holder.view());
+        for (int slot : event.getRawSlots()) {
+            if (slot < 54 && !isItemSlot(ender, slot)) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> syncItems(holder));
     }
 
     // ------------------------------------------------------------------
@@ -137,10 +243,36 @@ public final class PlayerPanel implements Listener {
                 || !"panel".equals(holder.owner())) {
             return;
         }
-        event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player admin)) {
             return;
         }
+        // 可编辑的背包 / 末影箱：不取消点击，只拦截按钮与装饰格，操作后回写真实背包
+        if ("INV".equals(holder.view()) || "ENDER".equals(holder.view())) {
+            boolean ender = "ENDER".equals(holder.view());
+            int raw = event.getRawSlot();
+            if (raw >= 0 && raw < 54) {
+                if (!isItemSlot(ender, raw)) {
+                    event.setCancelled(true);
+                    if (raw == 53) {
+                        skipReopen.add(admin.getUniqueId());
+                        admin.closeInventory();
+                    } else if (raw == 49) {
+                        syncItems(holder);
+                        skipReopen.add(admin.getUniqueId());
+                        Player target = holder.target() == null ? null : Bukkit.getPlayer(holder.target());
+                        if (target != null) {
+                            openActions(admin, target, 0);
+                        } else {
+                            admin.closeInventory();
+                        }
+                    }
+                    return;
+                }
+            }
+            Bukkit.getScheduler().runTask(plugin, () -> syncItems(holder));
+            return;
+        }
+        event.setCancelled(true);
         if (event.getClickedInventory() == null
                 || !event.getClickedInventory().equals(event.getView().getTopInventory())) {
             return;
@@ -179,11 +311,6 @@ public final class PlayerPanel implements Listener {
                     return;
                 }
                 actions(admin, target, slot);
-            }
-            case "INV", "ENDER" -> {
-                if (slot == 49 && target != null) {
-                    openActions(admin, target, 0);
-                }
             }
             default -> {
             }
@@ -259,9 +386,12 @@ public final class PlayerPanel implements Listener {
                 }
             }
             case 24 -> {
-                var modes = new org.bukkit.GameMode[]{org.bukkit.GameMode.SURVIVAL,
-                        org.bukkit.GameMode.CREATIVE, org.bukkit.GameMode.ADVENTURE, org.bukkit.GameMode.SPECTATOR};
-                org.bukkit.GameMode next = modes[(target.getGameMode().ordinal() + 1) % modes.length];
+                org.bukkit.GameMode next = switch (target.getGameMode()) {
+                    case SURVIVAL -> org.bukkit.GameMode.CREATIVE;
+                    case CREATIVE -> org.bukkit.GameMode.ADVENTURE;
+                    case ADVENTURE -> org.bukkit.GameMode.SPECTATOR;
+                    default -> org.bukkit.GameMode.SURVIVAL;
+                };
                 target.setGameMode(next);
                 plugin.msg().send(admin, "&a已把 &f" + target.getName() + " &a的模式改成 &e" + next.name());
                 openActions(admin, target, 0);

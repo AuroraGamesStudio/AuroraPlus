@@ -114,6 +114,26 @@ public final class ShopGui implements Listener {
         return offers;
     }
 
+    /** 网页商城用：全部商店分类 ID。 */
+    public List<String> categoryList() {
+        return categoryIds();
+    }
+
+    /** 网页商城用：分类显示名（去掉颜色代码）。 */
+    public String categoryName(String id) {
+        ConfigurationSection section = categories();
+        ConfigurationSection node = section == null ? null : section.getConfigurationSection(id);
+        String name = node == null ? id : node.getString("name", id);
+        return org.bukkit.ChatColor.stripColor(com.aurora.studio.plus.util.Text.color(name));
+    }
+
+    /** 网页商城用：分类图标材质名。 */
+    public String categoryIcon(String id) {
+        ConfigurationSection section = categories();
+        ConfigurationSection node = section == null ? null : section.getConfigurationSection(id);
+        return node == null ? "CHEST" : node.getString("icon", "CHEST").toUpperCase(Locale.ROOT);
+    }
+
     // ==================================================================
     // 页面
     // ==================================================================

@@ -9,6 +9,7 @@ softdepend:
   - Vault
   - PlayerPoints
   - PlaceholderAPI
+  - WebShopX-Payments
 folia-supported: false
 
 commands:
@@ -322,6 +323,11 @@ commands:
     description: AuroraPlus 主命令
     usage: /ap [status|features|reload|backup|help]
     aliases: [auroraplus]
+  web:
+    description: 网页后台 / 网页商城状态与重载
+    usage: /web [status|reload|password]
+    aliases: [webadmin]
+    permission: auroraplus.web.admin
   kit:
     description: 领取配置中的礼包
     usage: /kit [礼包名]
@@ -1328,6 +1334,9 @@ permissions:
     default: op
   auroraplus.ops.treasury:
     description: 国库管理
+    default: op
+  auroraplus.web.admin:
+    description: 网页后台管理命令 /web
     default: op
   auroraplus.residence.admin:
     description: 领地管理

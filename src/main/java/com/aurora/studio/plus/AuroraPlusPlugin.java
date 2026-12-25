@@ -87,6 +87,7 @@ public final class AuroraPlusPlugin extends JavaPlugin {
     private com.aurora.studio.plus.feature.WhitelistGui whitelistGui;
     private com.aurora.studio.plus.feature.AutoRestart autoRestart;
     private com.aurora.studio.plus.gost.Gost gost;
+    private com.aurora.studio.plus.web.WebServer webServer;
     private com.aurora.studio.plus.minigame.MinigameManager minigames;
     private com.aurora.studio.plus.minigame.MinigameGui minigameGui;
     private ExpiryTask expiryTask;
@@ -548,6 +549,10 @@ public final class AuroraPlusPlugin extends JavaPlugin {
             hint("stock", "limit");
         }
 
+        this.webServer = new com.aurora.studio.plus.web.WebServer(this);
+        this.webServer.start();
+        bind("web", new com.aurora.studio.plus.web.WebCommand(this));
+
         getLogger().info("AuroraPlus 已启用，耗时 " + (System.currentTimeMillis() - start) + " ms。");
     }
 
@@ -597,6 +602,9 @@ public final class AuroraPlusPlugin extends JavaPlugin {
         }
         if (financeGui != null) {
             financeGui.closeAll();
+        }
+        if (webServer != null) {
+            webServer.stop();
         }
         if (database != null) {
             database.close();
@@ -986,6 +994,10 @@ public final class AuroraPlusPlugin extends JavaPlugin {
 
     public com.aurora.studio.plus.feature.Achievements achievements() {
         return achievements;
+    }
+
+    public com.aurora.studio.plus.web.WebServer webServer() {
+        return webServer;
     }
 
     public boolean hasExternalUi() {

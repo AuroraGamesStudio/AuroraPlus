@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AuroraPlus Web</title>
+<style>
+:root{--bg:#070c1a;--panel:#0f172c;--panel2:#131e39;--line:#1f2a48;--txt:#e6edff;--dim:#8b9ac0;
+--acc:#5ee7c3;--acc2:#8b7cf8;--gold:#f5c451;--bad:#ff7b8a;--good:#5ee7a8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(900px 420px at 85% -10%,rgba(139,124,248,.16),transparent 60%),
+radial-gradient(700px 400px at 0% 0%,rgba(94,231,195,.10),transparent 55%),var(--bg);
+color:var(--txt);font:14.5px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--txt);background:#0b1328;border:1px solid var(--line);border-radius:9px;padding:8px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.hide{display:none!important}
+
+/* ---------- 登录 ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px 28px;
+box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:14px;
+background:linear-gradient(135deg,rgba(245,196,81,.22),rgba(139,124,248,.22));border:1px solid #3a3552;
+font-weight:900;font-size:22px;color:var(--gold);letter-spacing:-1px}
+.login-card h1{font-size:22px;margin:14px 0 4px}
+.login-card p{color:var(--dim);margin:0 0 18px;font-size:13.5px}
+.login-card input{width:100%;margin-bottom:12px;padding:11px 13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#13203c;
+color:var(--txt);border-radius:9px;padding:7px 13px;font-size:13.5px;transition:.15s}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:linear-gradient(90deg,rgba(94,231,195,.2),rgba(139,124,248,.2));border-color:#2c5a55;color:#d6fff4;font-weight:600}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn.small{padding:4px 9px;font-size:12.5px;border-radius:7px}
+.btn.block{width:100%;padding:10px 14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--acc);padding:0;font-size:12.5px}
+
+/* ---------- 主框架 ---------- */
+#shell{display:none;min-height:100vh}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px 20px;
+background:rgba(7,12,26,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.top .brand .logo{width:32px;height:32px;font-size:14px;border-radius:9px}
+.top .brand small{color:var(--dim);font-weight:400}
+.top .sp{flex:1}
+.top .chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.wrap{display:grid;grid-template-columns:206px minmax(0,1fr);max-width:1280px;margin:0 auto}
+aside{padding:16px 12px;border-right:1px solid var(--line);min-height:calc(100vh - 54px);position:sticky;top:54px;align-self:start}
+aside a{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:9px;color:#a8b5d6;font-size:13.8px;margin:2px 0}
+aside a:hover{background:#121c36;color:var(--txt);text-decoration:none}
+aside a.on{background:rgba(94,231,195,.09);color:var(--acc);font-weight:600}
+aside a .ic{width:18px;text-align:center}
+main{padding:22px 24px 70px;min-width:0}
+h1.page{font-size:23px;margin:0 0 3px}
+p.sub{color:var(--dim);margin:0 0 18px;font-size:13.5px}
+h2.sec{font-size:15.5px;margin:26px 0 10px;padding-left:10px;border-left:3px solid var(--acc)}
+
+/* ---------- 卡片/表格 ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+.stat .k{color:var(--dim);font-size:12.5px}
+.stat .v{font-size:22px;font-weight:700;margin-top:3px}
+.stat .v.acc{color:var(--acc)}
+.stat .v.gold{color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 17px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{color:#9de9da;font-weight:600;font-size:12.5px;background:#111c36}
+tr:last-child td{border-bottom:0}
+td.wrapcell{white-space:normal;max-width:340px}
+.empty{color:var(--dim);padding:18px;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1;min-width:150px}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--dim)}
+.tag.good{color:var(--good);border-color:#265443}
+.tag.bad{color:var(--bad);border-color:#5a2f3b}
+.tag.gold{color:var(--gold);border-color:#5a4a24}
+.notice{background:#12233a;border:1px solid #1f4a5e;border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:11px 15px;margin:12px 0;color:#c9e9e0;font-size:13.5px}
+.notice.warn{background:#2a1d22;border-color:#5a2f3b;border-left-color:var(--bad);color:#f2c9cf}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#0e172f;border-radius:99px;padding:6px 13px;font-size:13px;color:#c3cee8}
+.pill.on{border-color:var(--acc);color:var(--acc);background:rgba(94,231,195,.08)}
+.pill:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:#0d1630;margin:6px 0;font-size:13.5px}
+.toggle .kb{font-family:Consolas,monospace;color:#9ef1dc;font-size:12.5px}
+.switch{width:42px;height:23px;border-radius:99px;border:1px solid var(--line);background:#101a33;position:relative;flex:none;cursor:pointer}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#55648c;transition:.15s}
+.switch.on{background:rgba(94,231,195,.25);border-color:var(--acc)}
+.switch.on::after{left:21px;background:var(--acc)}
+pre.out{background:#080e1d;border:1px solid var(--line);border-radius:11px;padding:12px 14px;min-height:220px;max-height:460px;overflow:auto;
+font:12.5px/1.6 Consolas,"Courier New",monospace;color:#c8d6f5;white-space:pre-wrap;margin:0}
+.qr{background:#fff;border-radius:12px;padding:10px;display:inline-block}
+.qr img{display:block;width:210px;height:210px;image-rendering:pixelated}
+.pay-status{font-size:13.5px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+background:#16223f;border:1px solid var(--line);border-radius:11px;padding:9px 16px;font-size:13.5px;z-index:50;transition:.2s;max-width:80vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.good{border-color:#265443;color:var(--good)}
+#toast.bad{border-color:#5a2f3b;color:var(--bad)}
+.muted{color:var(--dim);font-size:12.5px}
+@media (max-width:840px){
+  .wrap{grid-template-columns:1fr}
+  aside{position:static;min-height:0;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px;padding:8px 10px}
+  aside a{padding:5px 10px;margin:0;font-size:12.5px}
+  main{padding:16px 14px 60px}
+  .top{padding:8px 12px;gap:8px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<!-- ====================== 登录 ====================== -->
+<div id="login">
+  <div class="login-card">
+    <span class="logo">A+</span>
+    <h1 data-i18n="login.title"></h1>
+    <p data-i18n="login.sub"></p>
+    <input id="pw" type="password" autocomplete="current-password" data-i18n-ph="login.ph">
+    <button class="btn pri block" id="loginBtn" data-i18n="login.btn"></button>
+    <div class="row" style="justify-content:space-between;margin-top:12px">
+      <span class="muted" data-i18n="login.hint"></span>
+      <button class="linkbtn" id="loginLang">中文 / EN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== 主框架 ====================== -->
+<div id="shell">
+  <header class="top">
+    <div class="brand"><span class="logo">A+</span><span>AuroraPlus <small>Web Console</small></span></div>
+    <span class="chip" id="srvChip"></span>
+    <span class="sp"></span>
+    <button class="btn small" id="langBtn">中 / EN</button>
+    <button class="btn small" id="refreshBtn" data-i18n="common.refresh"></button>
+    <button class="btn small danger" id="logoutBtn" data-i18n="common.logout"></button>
+  </header>
+  <div class="wrap">
+    <aside id="nav"></aside>
+    <main id="app"></main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   多语言（简体中文 / English）
+   ===================================================================== */
+const I18N = {
+zh: {
+  'login.title':'AuroraPlus 网页控制台',
+  'login.sub':'登录后可管理玩家、网页商城、网页充值与服务器设置',
+  'login.ph':'输入登录密码（config.yml → web.password）',
+  'login.btn':'登 录',
+  'login.hint':'密码在服务器 config.yml 的 web.password，或游戏内 /web password 重置',
+  'login.fail':'密码错误',
+  'login.toomany':'尝试次数过多，请 5 分钟后再试',
+  'common.refresh':'刷新','common.logout':'退出','common.loading':'加载中…','common.empty':'暂无数据',
+  'common.ok':'完成','common.cancel':'取消','common.search':'搜索','common.player':'玩家名','common.amount':'数量',
+  'common.balance':'余额','common.time':'时间','common.status':'状态','common.name':'名称','common.save':'保存',
+  'common.none':'无','common.confirm':'确定','common.unknown':'未知错误','common.on':'开','common.off':'关',
+  'nav.overview':'概览','nav.players':'在线玩家','nav.economy':'经济与余额','nav.shop':'网页商城','nav.market':'市场行情',
+  'nav.stocks':'股市','nav.recharge':'网页充值','nav.console':'控制台','nav.settings':'设置',
+  'overview.title':'服务器概览','overview.sub':'AuroraPlus 网页后台 · 数据实时读取自服务器',
+  'overview.online':'在线玩家','overview.tps':'TPS（1 分钟）','overview.accounts':'账户数','overview.totalCoins':'金币总量',
+  'overview.market':'市场挂单','overview.auction':'拍卖中的物品','overview.stocks':'股票数','overview.ordersToday':'今日网页商城订单',
+  'overview.rechargesToday':'今日充值笔数','overview.pay':'网页充值','overview.payOn':'已接入支付插件','overview.payOff':'未检测到 WebShopX-Payments',
+  'overview.quick':'快捷入口','overview.q1':'在线玩家','overview.q1d':'踢人 / 禁言 / 治疗 / 改模式','overview.q2':'网页商城','overview.q2d':'用游戏币买系统商店商品，发到邮箱',
+  'overview.q3':'网页充值','overview.q3d':'微信 / 支付宝扫码到账','overview.q4':'经济与余额','overview.q4d':'查余额、发钱、扣钱',
+  'players.title':'在线玩家','players.sub':'实时显示在线玩家，点按钮直接执行管理操作',
+  'players.health':'血量','players.food':'饱食度','players.mode':'模式','players.world':'世界','players.ping':'延迟',
+  'players.kick':'踢出','players.mute':'禁言10分','players.warn':'警告','players.heal':'治疗','players.feed':'喂饱',
+  'players.clear':'清背包','players.gm':'切换模式','players.ban':'封禁1天','players.jail':'关监狱30分',
+  'economy.title':'经济与余额','economy.sub':'搜索玩家余额，直接发放、扣除或设置金币（全部写入经济流水）',
+  'economy.searchPh':'输入玩家名搜索…','economy.give':'加钱','economy.take':'扣钱','economy.set':'设为',
+  'economy.promptGive':'给 {p} 加多少金币？','economy.promptTake':'从 {p} 扣多少金币？','economy.promptSet':'把 {p} 的余额设为多少？',
+  'economy.total':'账户总数',
+  'shop.title':'网页商城','shop.sub':'用玩家自己的游戏币购买系统商店的商品，付款后物品发到游戏邮箱（/market mailbox 领取）',
+  'shop.disabled':'系统商店未启用（features.shop 为 false 或 web.shop 为 false）',
+  'shop.cat':'分类','shop.item':'商品','shop.buy':'买入价','shop.sell':'回收价','shop.qty':'数量','shop.buyBtn':'购买',
+  'shop.buyer':'下单玩家','shop.buyerPh':'输入玩家名（需进过一次服）','shop.notForSale':'不出售',
+  'shop.confirm':'确认用 {p} 的 {coins} 余额购买 {item} ×{n}？','shop.bought':'购买成功，订单 #{id}，物品已发到游戏邮箱',
+  'shop.orders':'最近网页商城订单','shop.noOrders':'还没有网页订单',
+  'shop.orderId':'订单','shop.mailNote':'发货方式：物品进入玩家游戏邮箱，游戏内 /market mailbox 领取。',
+  'market.title':'市场行情','market.sub':'玩家市场与拍卖行当前挂单（实时读取数据库）',
+  'market.tabMarket':'玩家市场','market.tabAuction':'拍卖行','market.item':'物品','market.seller':'卖家','market.price':'价格',
+  'market.bid':'当前出价','market.buyout':'一口价','market.amount':'数量','market.expires':'到期时间','market.category':'分类',
+  'stocks.title':'股市行情','stocks.sub':'当前股价与涨跌幅','stocks.symbol':'代码','stocks.name':'名称','stocks.price':'现价',
+  'stocks.change':'涨跌幅','stocks.updated':'更新时间',
+  'recharge.title':'网页充值','recharge.sub':'通过 WebShopX-Payments 扫码充值，到账后自动加进玩家游戏金币',
+  'recharge.unavailable':'未检测到支付插件',
+  'recharge.unavailableHint':'网页充值需要服务器安装 WebShopX-Payments（with-backend 版本）并配置好支付渠道（微信 Native / 支付宝当面付等）。装好后执行 /web reload 或重启即可在这里充值；网页商城不需要它也能用。',
+  'recharge.method':'支付方式','recharge.yuan':'充值金额（元）','recharge.coins':'预计到账','recharge.create':'创建支付订单',
+  'recharge.playerPh':'充值到哪个玩家（需进过一次服）','recharge.rate':'当前比例：1 元 = {n} 金币',
+  'recharge.range':'单笔 {min} ~ {max} 元','recharge.order':'订单号','recharge.scan':'请用对应 App 扫码支付，或点下方链接',
+  'recharge.openLink':'打开支付链接','recharge.waiting':'等待支付…','recharge.paid':'已到账！{coins} 金币已充入 {player}',
+  'recharge.failed':'支付失败','recharge.expired':'订单已过期','recharge.cancelled':'订单已取消','recharge.left':'剩余 {t}',
+  'recharge.orders':'最近充值订单','recharge.noOrders':'还没有充值订单','recharge.noMethod':'该支付渠道尚未配置或未启用',
+  'console.title':'控制台','console.sub':'以服务器控制台身份执行命令，输出显示在下方',
+  'console.ph':'输入命令，例如：list 或 eco give Steve 100','console.run':'执行','console.clear':'清空',
+  'settings.title':'设置','settings.sub':'功能总开关与全服公告（部分功能开关需要重启服务器后才完全生效）',
+  'settings.features':'功能开关 (features)','settings.broadcast':'全服公告','settings.msgPh':'输入要广播的内容…',
+  'settings.send':'发送公告','settings.sent':'公告已发送','settings.restartNote':'已保存；部分开关需要重启服务器后完全生效。',
+  'err.unauthorized':'登录已过期，请重新登录','err.player_offline':'玩家不在线','err.player_not_found':'找不到该玩家（需要先进入过服务器）',
+  'err.bad_amount':'数量/金额不正确','err.not_enough':'余额不足','err.unknown_action':'未知操作','err.feature_disabled':'该功能未开启',
+  'err.jail_not_set':'还没设置监狱点（/setjail）','err.shop_disabled':'网页商城未启用','err.offer_not_found':'找不到该商品',
+  'err.not_for_sale':'该商品不出售','err.withdraw_failed':'扣款失败','err.mailbox_failed':'邮件箱写入失败','err.empty_command':'命令不能为空',
+  'err.unknown_feature':'未知的开关','err.empty_message':'内容不能为空','err.payments_unavailable':'没有可用的支付插件（WebShopX-Payments）',
+  'err.create_failed':'创建支付失败','err.missing_order':'缺少订单号','err.order_not_found':'订单不存在','err.server_error':'服务器内部错误',
+  'err.not_found':'接口不存在','err.bad_password':'密码错误','err.too_many_attempts':'尝试次数过多，请稍后再试','err.http_500':'服务器返回错误'
+},
+en: {
+  'login.title':'AuroraPlus Web Console',
+  'login.sub':'Sign in to manage players, web shop, top-ups and server settings',
+  'login.ph':'Enter password (config.yml → web.password)',
+  'login.btn':'Sign in',
+  'login.hint':'Password lives in config.yml → web.password, or reset it in game with /web password',
+  'login.fail':'Wrong password',
+  'login.toomany':'Too many attempts, try again in 5 minutes',
+  'common.refresh':'Refresh','common.logout':'Log out','common.loading':'Loading…','common.empty':'No data',
+  'common.ok':'Done','common.cancel':'Cancel','common.search':'Search','common.player':'Player','common.amount':'Amount',
+  'common.balance':'Balance','common.time':'Time','common.status':'Status','common.name':'Name','common.save':'Save',
+  'common.none':'None','common.confirm':'Confirm','common.unknown':'Unknown error','common.on':'On','common.off':'Off',
+  'nav.overview':'Overview','nav.players':'Players','nav.economy':'Economy','nav.shop':'Web Shop','nav.market':'Market',
+  'nav.stocks':'Stocks','nav.recharge':'Top-up','nav.console':'Console','nav.settings':'Settings',
+  'overview.title':'Server overview','overview.sub':'AuroraPlus web console · live data from your server',
+  'overview.online':'Players online','overview.tps':'TPS (1 min)','overview.accounts':'Accounts','overview.totalCoins':'Total coins',
+  'overview.market':'Market listings','overview.auction':'Live auctions','overview.stocks':'Stocks','overview.ordersToday':'Web shop orders today',
+  'overview.rechargesToday':'Top-ups today','overview.pay':'Web top-up','overview.payOn':'Payment plugin connected','overview.payOff':'WebShopX-Payments not found',
+  'overview.quick':'Shortcuts','overview.q1':'Players','overview.q1d':'Kick / mute / heal / game mode','overview.q2':'Web Shop','overview.q2d':'Buy shop items with coins, sent to mailbox',
+  'overview.q3':'Top-up','overview.q3d':'WeChat / Alipay QR code top-up','overview.q4':'Economy','overview.q4d':'Check, give or take coins',
+  'players.title':'Players online','players.sub':'Real-time player list with quick admin actions',
+  'players.health':'Health','players.food':'Food','players.mode':'Mode','players.world':'World','players.ping':'Ping',
+  'players.kick':'Kick','players.mute':'Mute 10m','players.warn':'Warn','players.heal':'Heal','players.feed':'Feed',
+  'players.clear':'Clear inv','players.gm':'Cycle mode','players.ban':'Ban 1d','players.jail':'Jail 30m',
+  'economy.title':'Economy & balances','economy.sub':'Search balances and give, take or set coins (all logged to the economy ledger)',
+  'economy.searchPh':'Search player name…','economy.give':'Give','economy.take':'Take','economy.set':'Set',
+  'economy.promptGive':'How many coins to give {p}?','economy.promptTake':'How many coins to take from {p}?','economy.promptSet':'Set {p} balance to?',
+  'economy.total':'Total accounts',
+  'shop.title':'Web Shop','shop.sub':'Buy system shop items with the player\'s own coins; items are delivered to the in-game mailbox (/market mailbox)',
+  'shop.disabled':'System shop is disabled (features.shop or web.shop is false)',
+  'shop.cat':'Category','shop.item':'Item','shop.buy':'Buy price','shop.sell':'Sell price','shop.qty':'Qty','shop.buyBtn':'Buy',
+  'shop.buyer':'Buyer','shop.buyerPh':'Player name (must have joined once)','shop.notForSale':'Not for sale',
+  'shop.confirm':'Buy {item} ×{n} with {p}\'s coins ({coins})?','shop.bought':'Purchased, order #{id}. Item delivered to the game mailbox',
+  'shop.orders':'Recent web shop orders','shop.noOrders':'No web orders yet',
+  'shop.orderId':'Order','shop.mailNote':'Delivery: items go to the player mailbox — claim in game with /market mailbox.',
+  'market.title':'Market','market.sub':'Live listings from the player market and auction house',
+  'market.tabMarket':'Player market','market.tabAuction':'Auction house','market.item':'Item','market.seller':'Seller','market.price':'Price',
+  'market.bid':'Current bid','market.buyout':'Buyout','market.amount':'Amount','market.expires':'Expires','market.category':'Category',
+  'stocks.title':'Stock market','stocks.sub':'Current prices and change','stocks.symbol':'Symbol','stocks.name':'Name','stocks.price':'Price',
+  'stocks.change':'Change','stocks.updated':'Updated',
+  'recharge.title':'Web top-up','recharge.sub':'Pay via WebShopX-Payments QR code; coins are credited to the player automatically',
+  'recharge.unavailable':'Payment plugin not found',
+  'recharge.unavailableHint':'Web top-up needs WebShopX-Payments (with-backend build) installed and a payment channel configured (WeChat Native / Alipay etc.). Install it, then run /web reload or restart. The web shop works without it.',
+  'recharge.method':'Payment method','recharge.yuan':'Amount (CNY)','recharge.coins':'Coins to receive','recharge.create':'Create payment order',
+  'recharge.playerPh':'Which player to top up (must have joined once)','recharge.rate':'Rate: 1 CNY = {n} coins',
+  'recharge.range':'Per order {min} ~ {max} CNY','recharge.order':'Order ID','recharge.scan':'Scan with the app, or open the link below',
+  'recharge.openLink':'Open payment link','recharge.waiting':'Waiting for payment…','recharge.paid':'Paid! {coins} coins credited to {player}',
+  'recharge.failed':'Payment failed','recharge.expired':'Order expired','recharge.cancelled':'Order cancelled','recharge.left':'Time left {t}',
+  'recharge.orders':'Recent top-up orders','recharge.noOrders':'No top-up orders yet','recharge.noMethod':'This payment channel is not configured or disabled',
+  'console.title':'Console','console.sub':'Run commands as the server console; output appears below',
+  'console.ph':'Type a command, e.g. list or eco give Steve 100','console.run':'Run','console.clear':'Clear',
+  'settings.title':'Settings','settings.sub':'Feature switches and server-wide broadcast (some switches need a restart to fully apply)',
+  'settings.features':'Feature switches (features)','settings.broadcast':'Server broadcast','settings.msgPh':'Message to broadcast…',
+  'settings.send':'Send broadcast','settings.sent':'Broadcast sent','settings.restartNote':'Saved. Some switches take full effect after a server restart.',
+  'err.unauthorized':'Session expired, please sign in again','err.player_offline':'Player is offline','err.player_not_found':'Player not found (must have joined before)',
+  'err.bad_amount':'Invalid amount','err.not_enough':'Not enough balance','err.unknown_action':'Unknown action','err.feature_disabled':'Feature disabled',
+  'err.jail_not_set':'Jail point not set (/setjail)','err.shop_disabled':'Web shop disabled','err.offer_not_found':'Item not found',
+  'err.not_for_sale':'Item is not for sale','err.withdraw_failed':'Withdraw failed','err.mailbox_failed':'Mailbox write failed','err.empty_command':'Command is empty',
+  'err.unknown_feature':'Unknown switch','err.empty_message':'Message is empty','err.payments_unavailable':'No payment plugin available (WebShopX-Payments)',
+  'err.create_failed':'Failed to create payment','err.missing_order':'Missing order id','err.order_not_found':'Order not found','err.server_error':'Internal server error',
+  'err.not_found':'Endpoint not found','err.bad_password':'Wrong password','err.too_many_attempts':'Too many attempts, try later','err.http_500':'Server error'
+}
+};
+
+const state = {
+  token: localStorage.getItem('ap_token') || '',
+  lang: localStorage.getItem('ap_lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'en'),
+  view: 'overview',
+  shop: { data: null, cat: '' },
+  market: { mode: 'MARKET' },
+  console: { history: [] },
+  pay: { poll: null, current: null, last: null }
+};
+
+const $ = id => document.getElementById(id);
+function t(key, params) {
+  let s = (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key] || key;
+  if (params) for (const k in params) s = s.replaceAll('{' + k + '}', params[k]);
+  return s;
+}
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(n) { const x = Number(n || 0); return x.toLocaleString(undefined, {maximumFractionDigits: 2}); }
+/* 商城分类 / 物品名 / 功能开关的中英显示名 */
+const CAT_EN = { blocks: 'Blocks & Building', food: 'Food', resources: 'Resources', tools: 'Tools' };
+function catLabel(c) {
+  if (state.lang === 'en' && CAT_EN[c.id]) return CAT_EN[c.id];
+  return c.name || CAT_EN[c.id] || c.id;
+}
+const MAT_ZH = {
+  COBBLESTONE: '圆石', STONE: '石头', OAK_LOG: '橡木原木', GLASS: '玻璃', SAND: '沙子',
+  BREAD: '面包', COOKED_BEEF: '牛排', APPLE: '苹果', CARROT: '胡萝卜',
+  COAL: '煤炭', IRON_INGOT: '铁锭', GOLD_INGOT: '金锭', DIAMOND: '钻石', EMERALD: '绿宝石', REDSTONE: '红石',
+  STONE_SWORD: '石剑', IRON_SWORD: '铁剑', IRON_PICKAXE: '铁镐', DIAMOND_PICKAXE: '钻石镐', SHIELD: '盾牌'
+};
+const FEATURE_INFO = {
+  'market': { zh: ['玩家市场', '玩家之间挂单买卖物品'], en: ['Player market', 'List and buy items between players'] },
+  'auction': { zh: ['拍卖行', '竞价拍卖与一口价成交'], en: ['Auction house', 'Bid or buy out listings'] },
+  'mailbox': { zh: ['邮箱', '离线或购买所得物品与款项在此领取'], en: ['Mailbox', 'Collect items and money from trades and web orders'] },
+  'stock': { zh: ['股市', '股票行情、买入与卖出'], en: ['Stock market', 'Stock quotes, buy and sell'] },
+  'bank': { zh: ['银行', '存款、取款与利息'], en: ['Bank', 'Deposits, withdrawals and interest'] },
+  'loan': { zh: ['贷款', '贷款与还款，含高利贷'], en: ['Loans', 'Borrow and repay loans'] },
+  'credit-card': { zh: ['信用卡', '先消费后还款的透支额度'], en: ['Credit card', 'Spend on credit and repay later'] },
+  'deposit-card': { zh: ['储蓄卡', '定期储蓄吃利息'], en: ['Deposit card', 'Fixed-term savings with interest'] },
+  'lottery': { zh: ['彩票', '购买彩票与开奖'], en: ['Lottery', 'Buy tickets and win draws'] },
+  'gamble': { zh: ['娱乐场', '十种小游戏玩法'], en: ['Casino', 'Ten mini-game gambling modes'] },
+  'friend': { zh: ['好友', '添加好友、查看好友列表'], en: ['Friends', 'Add friends and see friend list'] },
+  'party': { zh: ['组队', '创建或加入队伍'], en: ['Parties', 'Create or join a party'] },
+  'claim': { zh: ['领地', 'Residence 风格圈地保护'], en: ['Claims', 'Residence-style territory protection'] },
+  'teleport': { zh: ['传送', '玩家传送与请求'], en: ['Teleport', 'Teleport to players and accept requests'] },
+  'sign-shop': { zh: ['告示牌商店', '用告示牌摆摊买卖'], en: ['Sign shops', 'Chest shops created with signs'] },
+  'auxiliary': { zh: ['辅助功能', '定时公告、礼包、计分板、进退服消息、出生点保护'], en: ['Auxiliary', 'Timed broadcasts, kits, scoreboard, join/quit messages, spawn protection'] },
+  'ops': { zh: ['运维工具', '自动备份、维护模式、举报工单'], en: ['Server ops', 'Auto backup, maintenance mode, report tickets'] },
+  'player-extras': { zh: ['玩家扩展', '随机传送、昵称、个人时间天气、跳跃'], en: ['Player extras', 'Random teleport, nicknames, personal time/weather, jump boost'] },
+  'achievements': { zh: ['成就', '自定义成就系统'], en: ['Achievements', 'Custom achievements'] },
+  'guild': { zh: ['公会', '创建公会与成员管理'], en: ['Guilds', 'Create guilds and manage members'] },
+  'economy-log': { zh: ['经济流水', '记录每一笔经济变动'], en: ['Economy log', 'Audit trail of every economy change'] },
+  'admin-tools': { zh: ['管理工具', '禁言、警告、踢人、广播、档案、清理、性能报表、规则'], en: ['Admin tools', 'Mute, warn, kick, broadcast, profiles, cleanup, performance reports, rules'] },
+  'daily': { zh: ['每日签到', '每天签到领奖励'], en: ['Daily check-in', 'Claim daily rewards'] },
+  'quick-sell': { zh: ['物品回收', '/worth 估价与 /sell 出售'], en: ['Quick sell', 'Price check with /worth and sell with /sell'] },
+  'ban': { zh: ['封禁系统', '/ban /tempban /unban'], en: ['Ban system', 'Ban, temp-ban and unban players'] },
+  'jail': { zh: ['监狱', '/setjail /jail /unjail'], en: ['Jail', 'Set jails and detain players'] },
+  'shop': { zh: ['系统商店', '/shop 买卖物品'], en: ['Server shop', 'Buy and sell items with /shop'] },
+  'item-tools': { zh: ['物品工具', '改名、发光、压缩等'], en: ['Item tools', 'Rename, glow, condense and more'] },
+  'auth': { zh: ['登录注册', '内置 /register /login，无需 AuthMe'], en: ['Login & auth', 'Built-in register/login, no AuthMe needed'] },
+  'lock': { zh: ['箱子锁', '/lock 上锁与共享'], en: ['Chest locks', 'Lock and share chests'] },
+  'player-panel': { zh: ['玩家管理面板', '/players 图形化管理员面板'], en: ['Player panel', 'GUI admin panel via /players'] },
+  'worlds': { zh: ['多世界管理', '/world 创建与管理世界'], en: ['Multi-world', 'Create and manage worlds via /world'] },
+  'whitelist': { zh: ['白名单', '/wl 白名单管理界面'], en: ['Whitelist', 'Whitelist manager via /wl'] },
+  'auto-restart': { zh: ['自动重启', '定时重启服务器'], en: ['Auto restart', 'Scheduled server restarts'] }
+};
+function featureInfo(key) {
+  const info = FEATURE_INFO[key];
+  if (!info) return { name: key, desc: '' };
+  return state.lang === 'zh' ? { name: info.zh[0], desc: info.zh[1] } : { name: info.en[0], desc: info.en[1] };
+}
+function prettyMat(id) {
+  const key = String(id || '').toUpperCase();
+  if (state.lang === 'zh' && MAT_ZH[key]) return MAT_ZH[key];
+  return String(id || '').toLowerCase().split('_').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
+}
+function fmtTime(ms) { if (!ms) return '-'; const d = new Date(Number(ms)); return d.toLocaleString(); }
+function errMsg(code, fallback) {
+  if (!code) return fallback || t('common.unknown');
+  const k = 'err.' + code;
+  const s = t(k);
+  return s === k ? (fallback || code) : s;
+}
+let toastTimer = null;
+function toast(msg, kind) {
+  const el = $('toast');
+  el.textContent = msg || '';
+  el.className = 'show ' + (kind || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = kind || ''; }, 3200);
+}
+
+async function api(path, method, body) {
+  const headers = {'Content-Type': 'application/json'};
+  if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+  let res;
+  try {
+    res = await fetch('/api' + path, {method: method || 'GET', headers, body: body ? JSON.stringify(body) : undefined});
+  } catch (e) {
+    return {ok: false, error: 'network'};
+  }
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (res.status === 401 && path !== '/auth/login') {
+    showLogin();
+    throw new Error('unauthorized');
+  }
+  if (data.ok === undefined && !data.error) data.ok = res.ok;
+  if (!res.ok && !data.error) data.error = 'http_' + res.status;
+  return data;
+}
+
+/* =====================================================================
+   登录 / 框架
+   ===================================================================== */
+function applyLang() {
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  renderNav();
+}
+function showLogin() {
+  state.token = '';
+  localStorage.removeItem('ap_token');
+  $('shell').style.display = 'none';
+  $('login').style.display = 'flex';
+  applyLang();
+  setTimeout(() => { const p = $('pw'); if (p) p.focus(); }, 50);
+}
+function showShell() {
+  $('login').style.display = 'none';
+  $('shell').style.display = 'block';
+}
+const NAV = [
+  ['overview', '📊'], ['players', '👥'], ['economy', '💰'], ['shop', '🛒'], ['market', '🏪'],
+  ['stocks', '📈'], ['recharge', '💳'], ['console', '⌨️'], ['settings', '⚙️']
+];
+function renderNav() {
+  const nav = $('nav');
+  if (!nav) return;
+  nav.innerHTML = NAV.map(([k, ic]) =>
+    `<a href="#/${k}" class="${state.view === k ? 'on' : ''}"><span class="ic">${ic}</span>${esc(t('nav.' + k))}</a>`).join('');
+}
+
+/* =====================================================================
+   路由
+   ===================================================================== */
+const VIEWS = {};
+function route() {
+  const hash = (location.hash || '#/overview').replace(/^#\/?/, '');
+  const view = VIEWS[hash] ? hash : 'overview';
+  if (state.pay.poll) { clearInterval(state.pay.poll); state.pay.poll = null; }
+  state.view = view;
+  renderNav();
+  const app = $('app');
+  app.innerHTML = `<div class="empty">${esc(t('common.loading'))}</div>`;
+  VIEWS[view]().catch(err => {
+    if (err && err.message === 'unauthorized') return;
+    app.innerHTML = `<div class="notice warn">${esc(errMsg('server_error', String(err && err.message || err)))}</div>`;
+  });
+}
+
+/* =====================================================================
+   概览
+   ===================================================================== */
+VIEWS.overview = async function() {
+  const d = await api('/overview');
+  $('srvChip').textContent = (d.server || 'Server') + ' · v' + (d.version || '');
+  const app = $('app');
+  app.innerHTML = `
+    <h1 class="page">${esc(t('overview.title'))}</h1>
+    <p class="sub">${esc(t('overview.sub'))}</p>
+    <div class="grid">
+      <div class="stat"><div class="k">${esc(t('overview.online'))}</div><div class="v acc">${fmt(d.online)} / ${fmt(d.max)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.tps'))}</div><div class="v">${fmt(d.tps)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.accounts'))}</div><div class="v">${fmt(d.accounts)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.totalCoins'))}</div><div class="v gold">${esc(d.symbol || '')}${fmt(d.totalCoins)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.market'))}</div><div class="v">${fmt(d.marketCount)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.auction'))}</div><div class="v">${fmt(d.auctionCount)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.stocks'))}</div><div class="v">${fmt(d.stockCount)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.ordersToday'))}</div><div class="v">${fmt(d.ordersToday)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.rechargesToday'))}</div><div class="v">${fmt(d.rechargesToday)}</div></div>
+      <div class="stat"><div class="k">${esc(t('overview.pay'))}</div><div class="v" style="font-size:15px">${d.payAvailable ? '<span class="tag good">' + esc(t('overview.payOn')) + '</span>' : '<span class="tag bad">' + esc(t('overview.payOff')) + '</span>'}</div></div>
+    </div>
+    <h2 class="sec">${esc(t('overview.quick'))}</h2>
+    <div class="grid">
+      <a class="stat" href="#/players"><div class="k">${esc(t('overview.q1'))}</div><div style="font-weight:700;margin-top:4px">${esc(t('overview.q1d'))}</div></a>
+      <a class="stat" href="#/shop"><div class="k">${esc(t('overview.q2'))}</div><div style="font-weight:700;margin-top:4px">${esc(t('overview.q2d'))}</div></a>
+      <a class="stat" href="#/recharge"><div class="k">${esc(t('overview.q3'))}</div><div style="font-weight:700;margin-top:4px">${esc(t('overview.q3d'))}</div></a>
+      <a class="stat" href="#/economy"><div class="k">${esc(t('overview.q4'))}</div><div style="font-weight:700;margin-top:4px">${esc(t('overview.q4d'))}</div></a>
+    </div>`;
+};
+
+/* =====================================================================
+   在线玩家
+   ===================================================================== */
+VIEWS.players = async function() {
+  const d = await api('/players');
+  const rows = d.players || [];
+  const app = $('app');
+  app.innerHTML = `
+    <h1 class="page">${esc(t('players.title'))} <span class="tag">${fmt(d.online)}</span></h1>
+    <p class="sub">${esc(t('players.sub'))}</p>
+    ${rows.length ? `<div class="tbl-wrap"><table><thead><tr>
+      <th>${esc(t('common.player'))}</th><th>${esc(t('players.health'))}</th><th>${esc(t('players.food'))}</th>
+      <th>${esc(t('players.mode'))}</th><th>${esc(t('players.world'))}</th><th>${esc(t('players.ping'))}</th>
+      <th>${esc(t('common.balance'))}</th><th></th></tr></thead><tbody>
+      ${rows.map(p => `<tr>
+        <td><b>${esc(p.name)}</b>${p.op ? ' <span class="tag gold">OP</span>' : ''}</td>
+        <td>${fmt(p.health)} / ${fmt(p.maxHealth)}</td><td>${fmt(p.food)}</td><td>${esc(p.mode)}</td>
+        <td>${esc(p.world)}</td><td>${fmt(p.ping)} ms</td><td>${fmt(p.balance)}</td>
+        <td class="wrapcell"><div class="row">
+          <button class="btn small" data-act="kick" data-p="${esc(p.name)}">${esc(t('players.kick'))}</button>
+          <button class="btn small" data-act="mute" data-p="${esc(p.name)}">${esc(t('players.mute'))}</button>
+          <button class="btn small" data-act="warn" data-p="${esc(p.name)}">${esc(t('players.warn'))}</button>
+          <button class="btn small" data-act="heal" data-p="${esc(p.name)}">${esc(t('players.heal'))}</button>
+          <button class="btn small" data-act="feed" data-p="${esc(p.name)}">${esc(t('players.feed'))}</button>
+          <button class="btn small" data-act="gm" data-p="${esc(p.name)}">${esc(t('players.gm'))}</button>
+          <button class="btn small danger" data-act="clear" data-p="${esc(p.name)}">${esc(t('players.clear'))}</button>
+          <button class="btn small danger" data-act="ban" data-p="${esc(p.name)}">${esc(t('players.ban'))}</button>
+          <button class="btn small danger" data-act="jail" data-p="${esc(p.name)}">${esc(t('players.jail'))}</button>
+        </div></td></tr>`).join('')}
+    </tbody></table></div>` : `<div class="card empty">${esc(t('common.empty'))}</div>`}`;
+  app.querySelectorAll('button[data-act]').forEach(btn => btn.addEventListener('click', async () => {
+    const action = btn.dataset.act, player = btn.dataset.p;
+    if (action === 'clear' && !confirm(t('players.clear') + ' — ' + player + ' ?')) return;
+    if (action === 'ban' && !confirm(t('players.ban') + ' — ' + player + ' ?')) return;
+    btn.disabled = true;
+    const r = await api('/players/action', 'POST', {player, action});
+    btn.disabled = false;
+    if (r.ok) { toast(r.message || t('common.ok'), 'good'); if (action === 'kick' || action === 'clear') VIEWS.players(); }
+    else toast(errMsg(r.error), 'bad');
+  }));
+};
+
+/* =====================================================================
+   经济与余额
+   ===================================================================== */
+VIEWS.economy = async function(q) {
+  const keyword = typeof q === 'string' ? q : (state.ecoQuery || '');
+  state.ecoQuery = keyword;
+  const d = await api('/balances?q=' + encodeURIComponent(keyword));
+  const rows = d.rows || [];
+  const app = $('app');
+  app.innerHTML = `
+    <h1 class="page">${esc(t('economy.title'))}</h1>
+    <p class="sub">${esc(t('economy.sub'))} · ${esc(t('economy.total'))}: ${fmt(d.total)}</p>
+    <div class="card"><div class="row">
+      <input class="grow" id="ecoSearch" placeholder="${esc(t('economy.searchPh'))}" value="${esc(keyword)}">
+      <button class="btn" id="ecoSearchBtn">${esc(t('common.search'))}</button>
+    </div></div>
+    ${rows.length ? `<div class="tbl-wrap"><table><thead><tr>
+      <th>#</th><th>${esc(t('common.player'))}</th><th>${esc(t('common.balance'))}</th><th></th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr>
+        <td>${i + 1}</td><td><b>${esc(r.name || '?')}</b></td><td>${fmt(r.balance)}</td>
+        <td><div class="row">
+          <button class="btn small" data-eco="give" data-p="${esc(r.name)}">${esc(t('economy.give'))}</button>
+          <button class="btn small" data-eco="take" data-p="${esc(r.name)}">${esc(t('economy.take'))}</button>
+          <button class="btn small" data-eco="set" data-p="${esc(r.name)}">${esc(t('economy.set'))}</button>
+        </div></td></tr>`).join('')}
+    </tbody></table></div>` : `<div class="card empty">${esc(t('common.empty'))}</div>`}`;
+  $('ecoSearchBtn').addEventListener('click', () => VIEWS.economy($('ecoSearch').value.trim()));
+  $('ecoSearch').addEventListener('keydown', e => { if (e.key === 'Enter') VIEWS.economy($('ecoSearch').value.trim()); });
+  app.querySelectorAll('button[data-eco]').forEach(btn => btn.addEventListener('click', async () => {
+    const action = btn.dataset.eco, player = btn.dataset.p;
+    const key = action === 'give' ? 'economy.promptGive' : action === 'take' ? 'economy.promptTake' : 'economy.promptSet';
+    const input = prompt(t(key, {p: player}));
+    if (input == null) return;
+    const amount = Number(input);
+    if (!isFinite(amount) || amount < 0) { toast(t('err.bad_amount'), 'bad'); return; }
+    const r = await api('/eco', 'POST', {player, action, amount});
+    if (r.ok) { toast(t('common.ok') + ' → ' + fmt(r.balance), 'good'); VIEWS.economy(state.ecoQuery); }
+    else toast(errMsg(r.error), 'bad');
+  }));
+};
+
+/* =====================================================================
+   网页商城
+   ===================================================================== */
+VIEWS.shop = async function() {
+  const d = await api('/shop');
+  state.shop.data = d;
+  const orders = await api('/orders');
+  const app = $('app');
+  if (!d.enabled) {
+    app.innerHTML = `<h1 class="page">${esc(t('shop.title'))}</h1><div class="notice warn">${esc(t('shop.disabled'))}</div>`;
+    return;
+  }
+  const cats = d.categories || [];
+  if (!state.shop.cat || !cats.find(c => c.id === state.shop.cat)) state.shop.cat = cats.length ? cats[0].id : '';
+  const cat = cats.find(c => c.id === state.shop.cat) || {items: []};
+  const savedPlayer = localStorage.getItem('ap_player') || '';
+  app.innerHTML = `
+    <h1 class="page">${esc(t('shop.title'))}</h1>
+    <p class="sub">${esc(t('shop.sub'))}</p>
+    <div class="card"><div class="row">
+      <label class="muted">${esc(t('shop.buyer'))}</label>
+      <input id="shopPlayer" class="grow" placeholder="${esc(t('shop.buyerPh'))}" value="${esc(savedPlayer)}">
+    </div><div class="muted" style="margin-top:6px">${esc(t('shop.mailNote'))}</div></div>
+    <div class="chips" style="margin:12px 0">
+      ${cats.map(c => `<button class="pill ${c.id === state.shop.cat ? 'on' : ''}" data-cat="${esc(c.id)}">${esc(catLabel(c))} <span class="muted">(${(c.items || []).length})</span></button>`).join('')}
+    </div>
+    ${(cat.items || []).length ? `<div class="tbl-wrap"><table><thead><tr>
+      <th>${esc(t('shop.item'))}</th><th>${esc(t('shop.buy'))}</th><th>${esc(t('shop.sell'))}</th>
+      <th>${esc(t('shop.qty'))}</th><th></th></tr></thead><tbody>
+      ${cat.items.map(it => `<tr>
+        <td><b>${esc(prettyMat(it.material))}</b> <span class="muted">${esc(it.material)}</span></td>
+        <td>${it.buy > 0 ? fmt(it.buy) : '<span class="tag bad">' + esc(t('shop.notForSale')) + '</span>'}</td>
+        <td>${it.sell > 0 ? fmt(it.sell) : '-'}</td>
+        <td><input type="number" min="1" max="640" value="1" style="width:76px" data-qty="${esc(it.material)}"></td>
+        <td>${it.buy > 0 ? `<button class="btn small pri" data-buy="${esc(it.material)}" data-price="${it.buy}">${esc(t('shop.buyBtn'))}</button>` : ''}</td>
+      </tr>`).join('')}
+    </tbody></table></div>` : `<div class="card empty">${esc(t('common.empty'))}</div>`}
+    <h2 class="sec">${esc(t('shop.orders'))}</h2>
+    ${(orders.orders || []).length ? `<div class="tbl-wrap"><table><thead><tr>
+      <th>#</th><th>${esc(t('common.player'))}</th><th>${esc(t('shop.item'))}</th><th>${esc(t('shop.qty'))}</th>
+      <th>${esc(t('shop.buy'))}</th><th>${esc(t('common.time'))}</th></tr></thead><tbody>
+      ${orders.orders.map(o => `<tr><td>${o.id}</td><td>${esc(o.player)}</td><td>${esc(prettyMat(o.material))}</td>
+        <td>${o.amount}</td><td>${fmt(o.total)}</td><td>${esc(fmtTime(o.createdAt))}</td></tr>`).join('')}
+    </tbody></table></div>` : `<div class="card empty">${esc(t('shop.noOrders'))}</div>`}`;
+
+  app.querySelectorAll('button[data-cat]').forEach(b => b.addEventListener('click', () => { state.shop.cat = b.dataset.cat; VIEWS.shop(); }));
+  const playerInput = $('shopPlayer');
+  if (playerInput) playerInput.addEventListener('change', () => localStorage.setItem('ap_player', playerInput.value.trim()));
+  app.querySelectorAll('button[data-buy]').forEach(btn => btn.addEventListener('click', async () => {
+    const material = btn.dataset.buy, price = Number(btn.dataset.price);
+    const qtyInput = app.querySelector('input[data-qty="' + material + '"]');
+    const amount = Math.max(1, Math.min(640, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1));
+    const player = (playerInput.value || '').trim();
+    if (!player) { toast(t('err.player_not_found'), 'bad'); return; }
+    const cost = (price * amount).toFixed(2);
+    if (!confirm(t('shop.confirm', {p: player, coins: cost, item: prettyMat(material), n: amount}))) return;
+    btn.disabled = true;
+    const r = await api('/shop/buy', 'POST', {player, category: state.shop.cat, material, amount});
+    btn.disabled = false;
+    if (r.ok) { toast(t('shop.bought', {id: r.orderId}), 'good'); VIEWS.shop(); }
+    else toast(errMsg(r.error), 'bad');
+  }));
+};
+
+/* =====================================================================
+   市场行情
+   ===================================================================== */
+VIEWS.market = async function() {
+  const mode = state.market.mode || 'MARKET';
+  const d = await api('/market?mode=' + mode);
+  const rows = d.rows || [];
+  const app = $('app');
+  app.innerHTML = `
+    <h1 class="page">${esc(t('market.title'))}</h1>
+    <p class="sub">${esc(t('market.sub'))}</p>
+    <div class="chips" style="margin-bottom:12px">
+      <button class="pill ${mode === 'MARKET' ? 'on' : ''}" data-mode="MARKET">${esc(t('market.tabMarket'))}</button>
+      <button class="pill ${mode === 'AUCTION' ? 'on' : ''}" data-mode="AUCTION">${esc(t('market.tabAuction'))}</button>
+    </div>
+    ${rows.length ? `<div class="tbl-wrap"><table><thead><tr>
+      <th>#</th><th>${esc(t('market.item'))}</th><th>${esc(t('market.amount'))}</th>${mode === 'MARKET' ? `<th>${esc(t('market.price'))}</th>` : `<th>${esc(t('market.bid'))}</th><th>${esc(t('market.buyout'))}</th>`}
+      <th>${esc(t('market.seller'))}</th><th>${esc(t('market.category'))}</th><th>${esc(t('market.expires'))}</th></tr></thead><tbody>
+      ${rows.map(l => `<tr>
+        <td>${l.id}</td><td><b>${esc(l.item)}</b></td><td>${l.amount}</td>
+        ${mode === 'MARKET' ? `<td>${fmt(l.price)}</td>` : `<td>${fmt(l.bid)}</td><td>${l.buyout > 0 ? fmt(l.buyout) : '-'}</td>`}
+        <td>${esc(l.seller)}</td><td>${esc(l.category || '-')}</td><td>${esc(fmtTime(l.expiresAt))}</td></tr>`).join('')}
+    </tbody></table></div>` : `<div class="card empty">${esc(t('common.empty'))}</div>`}`;
+  app.querySelectorAll('button[data-mode]').forEach(b => b.addEventListener('click', () => { state.market.mode = b.dataset.mode; VIEWS.market(); }));
+};
+
+/* =====================================================================
+   股市
+   ===================================================================== */
+VIEWS.stocks = async function() {
+  const d = await api('/stocks');
+  const rows = d.rows || [];
+  const app = $('app');
+  app.innerHTML = `
+    <h1 class="page">${esc(t('stocks.title'))}</h1>
+    <p class="sub">${esc(t('stocks.sub'))}</p>
+    ${rows.length ? `<div class="tbl-wrap"><table><thead><tr>
+      <th>${esc(t('stocks.symbol'))}</th><th>${esc(t('stocks.name'))}</th><th>${esc(t('stocks.price'))}</th>
+      <th>${esc(t('stocks.change'))}</th><th>${esc(t('stocks.updated'))}</th></tr></thead><tbody>
+      ${rows.map(s => {
+        const ch = Number(s.change || 0);
+        const cls = ch > 0 ? 'good' : ch < 0 ? 'bad' : '';
+        return `<tr><td><b>${esc(s.symbol)}</b></td><td>${esc(s.name)}</td><td>${fmt(s.price)}</td>
+          <td><span class="tag ${cls}">${ch > 0 ? '+' : ''}${fmt(ch)}%</span></td><td>${esc(fmtTime(s.updatedAt))}</td></tr>`;
+      }).join('')}
+    </tbody></table></div>` : `<div class="card empty">${esc(t('common.empty'))}</div>`}`;
+};
+
+/* =====================================================================
+   网页充值（WebShopX-Payments）
+   ===================================================================== */
+const METHOD_NAMES = {
+  zh: {ALIPAY: '支付宝', WECHAT: '微信支付', PAYPAL: 'PayPal', MERCADOPAGO: 'MercadoPago', STRIPE: 'Stripe', CUSTOM: '自定义'},
+  en: {ALIPAY: 'Alipay', WECHAT: 'WeChat Pay', PAYPAL: 'PayPal', MERCADOPAGO: 'MercadoPago', STRIPE: 'Stripe', CUSTOM: 'Custom'}
+};
+function methodLabel(id) { return (METHOD_NAMES[state.lang] && METHOD_NAMES[state.lang][id]) || id; }
+
+VIEWS.recharge = async function() {
+  const m = await api('/pay/methods');
+  const orders = await api('/pay/orders');
+  const app = $('app');
+  const savedPlayer = localStorage.getItem('ap_player') || '';
+  const ordersHtml = (orders.orders || []).length ? `<div class="tbl-wrap"><table><thead><tr>
+      <th>${esc(t('recharge.order'))}</th><th>${esc(t('common.player'))}</th><th>${esc(t('recharge.coins'))}</th>
+      <th>${esc(t('recharge.method'))}</th><th>${esc(t('common.status'))}</th><th>${esc(t('common.time'))}</th></tr></thead><tbody>
+      ${orders.orders.map(o => {
+        const cls = o.status === 'SUCCESS' ? 'good' : (o.status === 'PAYING' ? 'gold' : 'bad');
+        return `<tr><td><code>${esc(o.order)}</code></td><td>${esc(o.player)}</td><td>${fmt(o.coins)}</td>
+          <td>${esc(methodLabel((o.method || '').toUpperCase()))}</td><td><span class="tag ${cls}">${esc(o.status)}</span></td>
+          <td>${esc(fmtTime(o.paidAt || o.createdAt))}</td></tr>`;
+      }).join('')}</tbody></table></div>` : `<div class="card empty">${esc(t('recharge.noOrders'))}</div>`;
+
+  if (!m.available) {
+    app.innerHTML = `
+      <h1 class="page">${esc(t('recharge.title'))}</h1>
+      <p class="sub">${esc(t('recharge.sub'))}</p>
+      <div class="notice warn"><b>${esc(t('recharge.unavailable'))}</b><br>${esc(t('recharge.unavailableHint'))}</div>
+      <h2 class="sec">${esc(t('recharge.orders'))}</h2>${ordersHtml}`;
+    return;
+  }
+  const methods = m.methods || [];
+  const current = state.pay.current;
+  app.innerHTML = `
+    <h1 class="page">${esc(t('recharge.title'))}</h1>
+    <p class="sub">${esc(t('recharge.sub'))} · ${esc(t('recharge.rate', {n: fmt(m.coinsPerYuan)}))}</p>
+    <div class="card">
+      <div class="row">
+        <label class="muted">${esc(t('common.player'))}</label>
+        <input id="payPlayer" class="grow" placeholder="${esc(t('recharge.playerPh'))}" value="${esc(current ? current.player : savedPlayer)}">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="muted">${esc(t('recharge.yuan'))}</label>
+        <input id="payYuan" type="number" min="${m.minYuan}" max="${m.maxYuan}" step="1" value="${current ? current.yuan : 10}" style="width:120px">
+        <div class="chips">
+          ${[5, 10, 30, 50, 100, 200].filter(v => v >= m.minYuan && v <= m.maxYuan).map(v => `<button class="pill" data-yuan="${v}">¥${v}</button>`).join('')}
+        </div>
+      </div>
+      <div class="muted" style="margin-top:6px">${esc(t('recharge.range', {min: m.minYuan, max: m.maxYuan}))} · ${esc(t('recharge.coins'))}: <b id="payCoins" style="color:var(--gold)">${fmt((current ? current.yuan : 10) * m.coinsPerYuan)}</b></div>
+      <div style="margin-top:12px"><div class="muted" style="margin-bottom:6px">${esc(t('recharge.method'))}</div>
+        <div class="chips" id="payMethods">
+          ${methods.map((x, i) => `<button class="pill ${i === 0 ? 'on' : ''}" data-method="${esc(x.id)}">${esc(methodLabel(x.id))}</button>`).join('')}
+        </div>
+        ${methods.length ? '' : `<div class="notice warn">${esc(t('recharge.noMethod'))}</div>`}
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn pri" id="payCreate">${esc(t('recharge.create'))}</button>
+        <span class="muted" id="payHint"></span>
+      </div>
+    </div>
+    <div id="payPanel"></div>
+    <h2 class="sec">${esc(t('recharge.orders'))}</h2>${ordersHtml}`;
+
+  let selectedMethod = current ? current.method : (methods[0] ? methods[0].id : '');
+  const yuanInput = $('payYuan');
+  const refreshCoins = () => { $('payCoins').textContent = fmt((Number(yuanInput.value) || 0) * m.coinsPerYuan); };
+  yuanInput.addEventListener('input', refreshCoins);
+  app.querySelectorAll('button[data-yuan]').forEach(b => b.addEventListener('click', () => { yuanInput.value = b.dataset.yuan; refreshCoins(); }));
+  app.querySelectorAll('#payMethods button').forEach(b => b.addEventListener('click', () => {
+    selectedMethod = b.dataset.method;
+    app.querySelectorAll('#payMethods button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  $('payPlayer').addEventListener('change', () => localStorage.setItem('ap_player', $('payPlayer').value.trim()));
+
+  $('payCreate').addEventListener('click', async () => {
+    const player = ($('payPlayer').value || '').trim();
+    const yuan = Number(yuanInput.value);
+    if (!player) { toast(t('err.player_not_found'), 'bad'); return; }
+    if (!methods.length) { toast(t('recharge.noMethod'), 'bad'); return; }
+    if (!isFinite(yuan) || yuan < m.minYuan || yuan > m.maxYuan) { toast(t('err.bad_amount'), 'bad'); return; }
+    $('payCreate').disabled = true;
+    $('payHint').textContent = t('common.loading');
+    const r = await api('/pay/create', 'POST', {player, yuan, method: selectedMethod});
+    $('payCreate').disabled = false;
+    $('payHint').textContent = '';
+    if (!r.ok) { toast(errMsg(r.error, r.message || t('err.create_failed')), 'bad'); return; }
+    state.pay.current = {player, yuan, method: selectedMethod, order: r.order, coins: r.coins, qr: r.qr, payUrl: r.payUrl, expiresAt: r.expiresAt, status: 'PAYING'};
+    renderPayPanel(r, player, yuan);
+  });
+
+  if (current) renderPayPanel(current, current.player, current.yuan);
+};
+
+function renderPayPanel(order, player, yuan) {
+  const panel = $('payPanel');
+  if (!panel) return;
+  if (state.pay.poll) { clearInterval(state.pay.poll); state.pay.poll = null; }
+  const qrHtml = order.qr ? `<div class="qr"><img alt="QR" src="${esc(order.qr)}"></div>` : '';
+  const linkHtml = order.payUrl ? `<div style="margin-top:10px"><a class="btn small" target="_blank" rel="noopener" href="${esc(order.payUrl)}">${esc(t('recharge.openLink'))}</a></div>` : '';
+  panel.innerHTML = `<div class="card">
+    <div class="row" style="align-items:flex-start;gap:22px">
+      <div>${qrHtml}</div>
+      <div class="grow">
+        <div style="font-weight:700;font-size:16px">${esc(t('recharge.order'))}: <code>${esc(order.order)}</code></div>
+        <div class="muted" style="margin:4px 0 8px">${esc(t('recharge.scan'))}</div>
+        <div><b>${esc(player)}</b> · ¥${esc(yuan)} → <b style="color:var(--gold)">${fmt(order.coins)}</b> ${esc(t('common.balance'))}</div>
+        ${linkHtml}
+        <div class="pay-status" id="payState"></div>
+      </div>
+    </div>
+  </div>`;
+  const stateEl = $('payState');
+  const setState = (text, cls) => { if (stateEl) { stateEl.innerHTML = `<span class="tag ${cls || ''}">${esc(text)}</span>`; } };
+  const expires = Number(order.expiresAt) || (Date.now() + 900000);
+  const tick = () => {
+    const left = Math.max(0, Math.floor((expires - Date.now()) / 1000));
+    const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
+    setState(t('recharge.waiting') + ' · ' + t('recharge.left', {t: mm + ':' + ss}), 'gold');
+  };
+  tick();
+  state.pay.poll = setInterval(async () => {
+    const o = state.pay.current;
+    if (!o) { clearInterval(state.pay.poll); return; }
+    try {
+      const r = await api('/pay/status?order=' + encodeURIComponent(o.order));
+      if (r && r.ok) {
+        const st = String(r.status || '').toUpperCase();
+        if (st === 'SUCCESS') {
+          clearInterval(state.pay.poll); state.pay.poll = null;
+          setState(t('recharge.paid', {coins: fmt(r.coins), player: o.player}), 'good');
+          state.pay.current = null;
+          setTimeout(() => { if (state.view === 'recharge') VIEWS.recharge(); }, 1200);
+        } else if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED') {
+          clearInterval(state.pay.poll); state.pay.poll = null;
+          const label = st === 'EXPIRED' ? t('recharge.expired') : st === 'CANCELLED' ? t('recharge.cancelled') : t('recharge.failed');
+          setState(label, 'bad');
+        }
+      }
+    } catch (e) { /* 401 已在 api() 里处理 */ }
+  }, 2500);
+  // 倒计时刷新
+  setTimeout(() => { if (state.pay.current && state.pay.current.order === order.order && state.pay.poll) tick(); }, 1000);
+}
+
+/* =====================================================================
+   控制台
+   ===================================================================== */
+VIEWS.console = async function() {
+  const app = $('app');
+  app.innerHTML = `
+    <h1 class="page">${esc(t('console.title'))}</h1>
+    <p class="sub">${esc(t('console.sub'))}</p>
+    <div class="card"><div class="row">
+      <input id="cmdInput" class="grow" placeholder="${esc(t('console.ph'))}" autocomplete="off">
+      <button class="btn pri" id="cmdRun">${esc(t('console.run'))}</button>
+      <button class="btn" id="cmdClear">${esc(t('console.clear'))}</button>
+    </div></div>
+    <pre class="out" id="cmdOut">${esc(state.console.history.join('\n'))}</pre>`;
+  const input = $('cmdInput'), out = $('cmdOut');
+  const push = line => { state.console.history.push(line); if (state.console.history.length > 300) state.console.history.shift(); out.textContent = state.console.history.join('\n'); out.scrollTop = out.scrollHeight; };
+  const run = async () => {
+    const cmd = (input.value || '').trim();
+    if (!cmd) return;
+    input.value = '';
+    push('> ' + cmd);
+    const r = await api('/console', 'POST', {command: cmd});
+    if (r.ok) (r.output || []).forEach(push);
+    else push('! ' + errMsg(r.error, r.message));
+  };
+  $('cmdRun').addEventListener('click', run);
+  $('cmdClear').addEventListener('click', () => { state.console.history = []; out.textContent = ''; });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  input.focus();
+};
+
+/* =====================================================================
+   设置
+   ===================================================================== */
+VIEWS.settings = async function() {
+  const d = await api('/config/features');
+  const list = d.features || [];
+  const app = $('app');
+  app.innerHTML = `
+    <h1 class="page">${esc(t('settings.title'))}</h1>
+    <p class="sub">${esc(t('settings.sub'))}</p>
+    <div class="card"><div class="row">
+      <input id="bcInput" class="grow" placeholder="${esc(t('settings.msgPh'))}">
+      <button class="btn pri" id="bcSend">${esc(t('settings.send'))}</button>
+    </div></div>
+    <h2 class="sec">${esc(t('settings.features'))}</h2>
+    <div class="card">
+      ${list.map(f => { const fi = featureInfo(f.key); return `<div class="toggle"><span><span class="kb">${esc(f.key)}</span> <b>${esc(fi.name)}</b> <span class="muted">· ${esc(fi.desc)}</span></span>
+        <span class="switch ${f.value ? 'on' : ''}" data-key="${esc(f.key)}" data-val="${f.value ? '1' : '0'}"></span></div>`; }).join('')}
+    </div>`;
+  app.querySelectorAll('.switch').forEach(sw => sw.addEventListener('click', async () => {
+    const key = sw.dataset.key, next = sw.dataset.val !== '1';
+    sw.classList.toggle('on', next); sw.dataset.val = next ? '1' : '0';
+    const r = await api('/config/feature', 'POST', {key, value: next});
+    if (r.ok) toast(t('settings.restartNote'), 'good');
+    else { toast(errMsg(r.error), 'bad'); sw.classList.toggle('on', !next); sw.dataset.val = next ? '0' : '1'; }
+  }));
+  $('bcSend').addEventListener('click', async () => {
+    const msg = ($('bcInput').value || '').trim();
+    if (!msg) return;
+    const r = await api('/broadcast', 'POST', {message: msg});
+    if (r.ok) { toast(t('settings.sent'), 'good'); $('bcInput').value = ''; } else toast(errMsg(r.error), 'bad');
+  });
+};
+
+/* =====================================================================
+   启动
+   ===================================================================== */
+async function boot() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $('loginLang').addEventListener('click', () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; localStorage.setItem('ap_lang', state.lang); applyLang(); });
+  $('langBtn').addEventListener('click', () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; localStorage.setItem('ap_lang', state.lang); applyLang(); route(); });
+  $('refreshBtn').addEventListener('click', () => { if (state.view) VIEWS[state.view](); });
+  $('logoutBtn').addEventListener('click', async () => { try { await api('/auth/logout', 'POST', {}); } catch (e) {} showLogin(); });
+  const doLogin = async () => {
+    const pw = $('pw').value;
+    if (!pw) return;
+    $('loginBtn').disabled = true;
+    const r = await api('/auth/login', 'POST', {password: pw});
+    $('loginBtn').disabled = false;
+    if (r.ok && r.token) {
+      state.token = r.token;
+      localStorage.setItem('ap_token', r.token);
+      $('pw').value = '';
+      showShell();
+      route();
+    } else {
+      toast(errMsg(r.error, t('login.fail')), 'bad');
+    }
+  };
+  $('loginBtn').addEventListener('click', doLogin);
+  $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  window.addEventListener('hashchange', () => { if (state.token) route(); });
+
+  if (state.token) {
+    // 验证 token 是否还有效
+    try {
+      const res = await fetch('/api/overview', {headers: {'Authorization': 'Bearer ' + state.token}});
+      if (res.status === 401) { showLogin(); }
+      else { showShell(); route(); }
+    } catch (e) { showLogin(); }
+  } else {
+    showLogin();
+  }
+}
+boot();
+</script>
+</body>
+</html>

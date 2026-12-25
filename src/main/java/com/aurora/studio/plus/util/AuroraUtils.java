@@ -131,6 +131,9 @@ public final class AuroraUtils implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
+            if ("eco".equalsIgnoreCase(command.getName())) {
+                return consoleEco(sender, args);
+            }
             sender.sendMessage("§c只有玩家可以使用该指令。");
             return true;
         }
@@ -316,8 +319,13 @@ public final class AuroraUtils implements CommandExecutor {
                 if (target == null) {
                     player.sendMessage("§c找不到该玩家。");
                 } else {
-                    player.openInventory(target.getInventory());
-                    player.sendMessage("§7正在查看 " + target.getName() + " 的背包。");
+                    com.aurora.studio.plus.AuroraPlusPlugin core = (com.aurora.studio.plus.AuroraPlusPlugin) plugin;
+                    if (core.playerPanel() != null) {
+                        core.playerPanel().openInventory(player, target, false);
+                    } else {
+                        player.openInventory(target.getInventory());
+                        player.sendMessage("§7正在查看 " + target.getName() + " 的背包。");
+                    }
                 }
             }
             case "more" -> {
@@ -591,4 +599,90 @@ public final class AuroraUtils implements CommandExecutor {
         }
         return true;
     }
+
+    /** 控制台 /eco give|take|set <玩家> <金额>：支持离线玩家（查余额表）。 */
+    private boolean consoleEco(CommandSender sender, String[] args) {
+        if (args.length < 3) {
+            sender.sendMessage("§c用法：/eco give|take|set <玩家> <金额>");
+            return true;
+        }
+        String action = args[0].toLowerCase();
+        String targetName = args[1];
+        double amount;
+        try {
+            amount = Double.parseDouble(args[2]);
+        } catch (NumberFormatException exception) {
+            sender.sendMessage("§c金额格式不对。");
+            return true;
+        }
+        if (amount < 0 || Double.isNaN(amount) || Double.isInfinite(amount)) {
+            sender.sendMessage("§c金额必须是非负数字。");
+            return true;
+        }
+        com.aurora.studio.plus.AuroraPlusPlugin core = (com.aurora.studio.plus.AuroraPlusPlugin) plugin;
+        UUID uuid = null;
+        String display = targetName;
+        Player online = Bukkit.getPlayerExact(targetName);
+        if (online != null) {
+            uuid = online.getUniqueId();
+            display = online.getName();
+        } else {
+            try (Connection connection = core.db().connection();
+                 PreparedStatement ps = connection.prepareStatement(
+                         "SELECT uuid, name FROM am_balances WHERE LOWER(name)=LOWER(?) ORDER BY balance DESC LIMIT 1")) {
+                ps.setString(1, targetName);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        uuid = UUID.fromString(rs.getString(1));
+                        display = rs.getString(2);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (uuid == null) {
+            sender.sendMessage("§c找不到该玩家（需要至少进过一次服）。");
+            return true;
+        }
+        var provider = core.economy();
+        double before = provider.balance(uuid);
+        boolean ok;
+        double delta;
+        switch (action) {
+            case "give" -> {
+                ok = provider.deposit(uuid, amount);
+                delta = amount;
+            }
+            case "take" -> {
+                if (!provider.has(uuid, amount)) {
+                    sender.sendMessage("§c对方余额不足。");
+                    return true;
+                }
+                ok = provider.withdraw(uuid, amount);
+                delta = -amount;
+            }
+            case "set" -> {
+                delta = amount - before;
+                if (Math.abs(delta) < 1.0E-9D) {
+                    ok = true;
+                } else if (delta > 0) {
+                    ok = provider.deposit(uuid, delta);
+                } else {
+                    ok = provider.withdraw(uuid, -delta);
+                }
+            }
+            default -> {
+                sender.sendMessage("§c未知操作：" + args[0] + "（可用 give / take / set）");
+                return true;
+            }
+        }
+        double after = provider.balance(uuid);
+        if (ok) {
+            core.db().logEconomy(uuid, display, delta, after, "控制台 /eco " + action);
+        }
+        sender.sendMessage("§a已" + (action.equals("give") ? "发放" : action.equals("take") ? "扣除" : "设置")
+                + " §f" + display + " §a的余额 → §e" + provider.format(after));
+        return true;
+    }
+
 }
